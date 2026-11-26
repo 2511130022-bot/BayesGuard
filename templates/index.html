@@ -1,0 +1,749 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BayesGuard · Detección estadística de accesos</title>
+  <meta name="description" content="BayesGuard: prototipo universitario de detección de accesos sospechosos con teorema de Bayes, simulación Monte Carlo y estadística aplicada.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  <script src="{{ url_for('static', filename='vendor/chart.umd.min.js') }}"></script>
+</head>
+<body>
+  <svg class="svg-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-logo" viewBox="0 0 24 24"><path d="M12 3 19 6v5c0 4.6-2.9 8.3-7 10-4.1-1.7-7-5.4-7-10V6l7-3Z"/><path d="m8.5 12 2.1 2.1 4.9-5"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 19 6v5c0 4.6-2.9 8.3-7 10-4.1-1.7-7-5.4-7-10V6l7-3Z"/><path d="m8.5 12 2.1 2.1 4.9-5"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2.2"/><circle cx="15" cy="12" r="2.2"/><circle cx="8" cy="18" r="2.2"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5"/><path d="m3 16 9 5 9-5"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 8.9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.55 1Z"/></symbol>
+    <symbol id="i-lifebuoy" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="m5.6 5.6 3.9 3.9M14.5 14.5l3.9 3.9M18.4 5.6l-3.9 3.9M9.5 14.5l-3.9 3.9"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></symbol>
+    <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v5M14 11v5"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9 2.5 18a2 2 0 0 0 1.7 3h15.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z"/><path d="m19 16 .8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16Z"/></symbol>
+    <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol>
+    <symbol id="i-dice" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1"/><circle cx="15.5" cy="8.5" r="1"/><circle cx="8.5" cy="15.5" r="1"/><circle cx="15.5" cy="15.5" r="1"/><circle cx="12" cy="12" r="1"/></symbol>
+    <symbol id="i-sigma" viewBox="0 0 24 24"><path d="M18 4H6l6 8-6 8h12"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m7 4 13 8-13 8V4Z"/></symbol>
+    <symbol id="i-calculator" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2.5"/><path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h.01M12 19h.01M16 19h.01"/></symbol>
+    <symbol id="i-percent" viewBox="0 0 24 24"><path d="m19 5-14 14"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></symbol>
+    <symbol id="i-trending" viewBox="0 0 24 24"><path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/></symbol>
+    <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3M14 9l3 3"/></symbol>
+    <symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4 2v-8L3 5Z"/></symbol>
+  </svg>
+
+  <div class="ambient ambient-a"></div>
+  <div class="ambient ambient-b"></div>
+  <div class="ambient ambient-c"></div>
+
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" data-view-link="dashboard" aria-label="BayesGuard, ir al panel">
+        <span class="brand-mark"><svg class="icon"><use href="#i-logo"/></svg></span>
+        <span class="brand-copy">BayesGuard<small>Estadística aplicada</small></span>
+      </a>
+
+      <nav class="nav" aria-label="Navegación principal">
+        <p class="nav-label">Principal</p>
+        <button class="nav-item is-active" data-view="dashboard"><span class="nav-icon"><svg class="icon"><use href="#i-grid"/></svg></span><span class="nav-text">Panel</span></button>
+        <button class="nav-item" data-view="analysis"><span class="nav-icon"><svg class="icon"><use href="#i-shield"/></svg></span><span class="nav-text">Análisis Bayes</span></button>
+        <button class="nav-item" data-view="simulator"><span class="nav-icon"><svg class="icon"><use href="#i-sliders"/></svg></span><span class="nav-text">Simulador Monte Carlo</span></button>
+        <button class="nav-item" data-view="sequential"><span class="nav-icon"><svg class="icon"><use href="#i-layers"/></svg></span><span class="nav-text">Actualización secuencial</span></button>
+        <button class="nav-item" data-view="distributions"><span class="nav-icon"><svg class="icon"><use href="#i-chart"/></svg></span><span class="nav-text">Distribuciones</span></button>
+        <button class="nav-item" data-view="history"><span class="nav-icon"><svg class="icon"><use href="#i-clock"/></svg></span><span class="nav-text">Historial</span></button>
+        <p class="nav-label">Aprender</p>
+        <button class="nav-item" data-view="concepts"><span class="nav-icon"><svg class="icon"><use href="#i-book"/></svg></span><span class="nav-text">Conceptos</span></button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="sidebar-note">
+          <span class="note-icon"><svg class="icon"><use href="#i-sparkles"/></svg></span>
+          <p><strong>Datos simulados</strong><span>Prototipo universitario</span></p>
+        </div>
+        <div class="db-chip" id="dbChip"><span class="db-dot"></span><span id="dbChipText">Conectando…</span></div>
+        <button class="nav-item" data-view="settings"><span class="nav-icon"><svg class="icon"><use href="#i-gear"/></svg></span><span class="nav-text">Configuración</span></button>
+        <button class="nav-item" data-view="support"><span class="nav-icon"><svg class="icon"><use href="#i-lifebuoy"/></svg></span><span class="nav-text">Soporte</span></button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="welcome">
+          <p class="eyebrow" id="viewEyebrow">Panel general</p>
+          <h1 id="viewTitle">Bienvenido, <span class="accent-text" id="userNameTop">Bryan</span></h1>
+          <p id="viewSubtitle">Este es tu panorama de riesgo y actividad bayesiana.</p>
+        </div>
+        <div class="topbar-actions">
+          <div class="alerts-wrap">
+            <button class="icon-btn" id="alertsBtn" aria-label="Ver alertas de riesgo alto" aria-expanded="false">
+              <svg class="icon"><use href="#i-bell"/></svg><span class="dot" id="alertsDot" hidden></span>
+            </button>
+            <div class="popover" id="alertsPopover" hidden>
+              <div class="popover-head"><strong>Alertas de riesgo alto</strong><span id="alertsCount">0</span></div>
+              <div id="alertsList" class="popover-list"></div>
+            </div>
+          </div>
+          <button class="icon-btn" id="settingsShortcut" data-view="settings" aria-label="Configuración">
+            <svg class="icon"><use href="#i-gear"/></svg>
+          </button>
+          <button class="profile" id="profileBtn" data-view="settings" aria-label="Abrir perfil">
+            <span class="avatar" id="avatarInitials">BR</span>
+            <span class="profile-copy"><strong id="userNameProfile">Bryan</strong><small id="userEmailProfile">analista@bayesguard.io</small></span>
+          </button>
+        </div>
+      </header>
+
+      <div class="subbar">
+        <div class="pill-tabs" id="quickTabs">
+          <button data-view-link="dashboard" class="is-active">Panel</button>
+          <button data-view-link="analysis">Análisis</button>
+          <button data-view-link="distributions">Herramientas</button>
+        </div>
+        <div class="ask-wrap">
+          <label class="ask-bar">
+            <svg class="icon"><use href="#i-search"/></svg>
+            <input id="globalSearch" type="search" placeholder="Pregunta a BayesGuard o busca un caso…" autocomplete="off" aria-label="Buscar casos y análisis">
+            <kbd>↵</kbd>
+          </label>
+          <div class="search-results" id="searchResults" hidden></div>
+        </div>
+      </div>
+
+      <div class="views">
+        <!-- ============================ DASHBOARD ============================ -->
+        <section class="view is-active" id="view-dashboard" aria-labelledby="viewTitle">
+          <div class="dash-grid">
+            <div class="dash-col">
+              <article class="card card-holding">
+                <div class="card-top">
+                  <div>
+                    <p class="card-kicker">Riesgo promedio</p>
+                    <p class="mini-note">Posterior medio del historial</p>
+                  </div>
+                  <span class="pill-static" id="holdingWindow">Últimos 10 <svg class="icon"><use href="#i-chevron-down"/></svg></span>
+                </div>
+                <div class="holding-value"><span id="dashAverage">0.00</span><small>%</small></div>
+                <div class="holding-meta">
+                  <span class="delta neutral" id="dashTrend">Sin datos</span>
+                  <span id="dashCount">0 análisis guardados</span>
+                </div>
+              </article>
+
+              <article class="card card-cta">
+                <div class="cta-glow"></div>
+                <p class="card-kicker">Decisiones basadas en datos</p>
+                <h3>Entiende el riesgo, no solo lo detectes.</h3>
+                <p>Del teorema de Bayes a la simulación Monte Carlo: explora el marco estadístico que sostiene cada alerta.</p>
+                <button class="btn btn-ghost btn-glow" data-view-link="concepts">Explorar estadísticas <svg class="icon"><use href="#i-arrow-up"/></svg></button>
+              </article>
+            </div>
+
+            <div class="dash-col">
+              <article class="card card-watch">
+                <div class="card-head">
+                  <div><p class="card-kicker">Actividad reciente</p><h3>Últimos análisis</h3></div>
+                  <button class="pill-btn" data-view-link="history">Ver todo <svg class="icon"><use href="#i-arrow-up"/></svg></button>
+                </div>
+                <div class="chip-row" id="dashRiskFilter">
+                  <button class="chip is-active" data-risk="all">Todos</button>
+                  <button class="chip" data-risk="Bajo">Bajo</button>
+                  <button class="chip" data-risk="Moderado">Moderado</button>
+                  <button class="chip" data-risk="Alto">Alto</button>
+                </div>
+                <div class="watch-list" id="dashRecent"></div>
+              </article>
+            </div>
+
+            <div class="dash-col">
+              <article class="card card-indicators">
+                <div class="card-head">
+                  <div><p class="card-kicker">Indicadores</p><h3>Mi panel</h3></div>
+                  <button class="icon-btn icon-btn-sm" data-view-link="history" aria-label="Ver historial completo"><svg class="icon"><use href="#i-arrow-up"/></svg></button>
+                </div>
+                <div class="indicator-grid" id="dashIndicators"></div>
+                <div class="indicator-foot">
+                  <span class="db-inline" id="dashBackend">SQLite local</span>
+                  <button class="text-btn" id="dashRefresh"><svg class="icon"><use href="#i-refresh"/></svg> Actualizar</button>
+                </div>
+              </article>
+            </div>
+
+            <article class="card card-performance">
+              <div class="card-head">
+                <div><p class="card-kicker">Serie temporal</p><h3>Evolución del riesgo</h3></div>
+                <div class="range-row" id="dashRange">
+                  <button data-range="10">10</button>
+                  <button data-range="25">25</button>
+                  <button data-range="50">50</button>
+                  <button data-range="0" class="is-active">Todo</button>
+                </div>
+              </div>
+              <div class="chart-box chart-box-lg">
+                <canvas id="dashChart"></canvas>
+                <div class="chart-empty" id="dashChartEmpty">Aún no hay datos para graficar.<br><button class="text-btn" data-action="seed">Cargar datos de demostración</button></div>
+              </div>
+              <div class="chart-legend"><span><i class="legend-dot low"></i>Bajo &lt; 20%</span><span><i class="legend-dot medium"></i>Moderado 20–50%</span><span><i class="legend-dot high"></i>Alto ≥ 50%</span><span class="legend-note">El eje Y muestra P(S|E)</span></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ============================ ANÁLISIS ============================ -->
+        <section class="view" id="view-analysis">
+          <div class="case-grid" id="caseCards"></div>
+          <div class="analysis-layout">
+            <form class="card form-card" id="analysisForm" novalidate>
+              <div class="card-head">
+                <div><p class="card-kicker">Evidencia y probabilidades</p><h3>Configura el análisis</h3></div>
+                <span class="tag">Editable</span>
+              </div>
+              <div class="field-grid">
+                <label class="field field-full"><span>Nombre del caso</span><input id="caseName" name="case_name" maxlength="100" required></label>
+                <label class="field field-full"><span>Evidencia observada</span><textarea id="evidence" name="evidence" maxlength="500" rows="3" required></textarea></label>
+                <label class="field"><span>Probabilidad inicial P(S)</span><small>Riesgo antes de observar la evidencia</small><span class="percent-field"><input id="prior" name="prior" type="number" min="0" max="100" step="0.01" required><b>%</b></span></label>
+                <label class="field"><span>P(E | S)</span><small>Evidencia si el acceso es sospechoso</small><span class="percent-field"><input id="likelihoodSuspicious" name="likelihood_suspicious" type="number" min="0" max="100" step="0.01" required><b>%</b></span></label>
+                <label class="field"><span>P(E | ¬S)</span><small>Evidencia si el acceso es legítimo</small><span class="percent-field"><input id="likelihoodLegitimate" name="likelihood_legitimate" type="number" min="0" max="100" step="0.01" required><b>%</b></span></label>
+              </div>
+              <div class="form-actions">
+                <button class="btn btn-primary" type="submit"><svg class="icon"><use href="#i-shield"/></svg> Analizar y guardar</button>
+                <button class="btn btn-ghost" type="button" id="resetCase">Restablecer</button>
+                <span class="form-message" id="formMessage" aria-live="polite"></span>
+              </div>
+              <p class="fine-print"><svg class="icon"><use href="#i-info"/></svg> El resultado se guarda en el historial. Los umbrales se configuran en Ajustes.</p>
+            </form>
+
+            <aside class="analysis-right">
+              <article class="card result-card" id="resultPanel">
+                <div class="card-head">
+                  <div><p class="card-kicker">Evaluación posterior</p><h3>Probabilidad de ataque</h3></div>
+                  <span class="tag tag-wait" id="resultRiskTag">En espera</span>
+                </div>
+                <div class="gauge" id="resultGauge" style="--value:0">
+                  <div class="gauge-core">
+                    <strong id="resultValue">—</strong>
+                    <small>P(S | E)</small>
+                  </div>
+                </div>
+                <div class="gauge-scale"><span>0%</span><span>50%</span><span>100%</span></div>
+                <div class="result-meta">
+                  <div><small>P(E) · evidencia total</small><strong id="resultEvidence">—</strong></div>
+                  <div><small>Cambio vs. prior</small><strong id="resultLift">—</strong></div>
+                </div>
+                <div class="formula-box">
+                  <p class="formula">P(S|E) = <span>P(E|S) · P(S)</span> ⁄ P(E)</p>
+                  <div class="math-lines" id="resultMath">
+                    <p>Completa los valores para ver la sustitución numérica.</p>
+                  </div>
+                </div>
+                <div class="recommendation" id="resultRecommendation">
+                  <span class="rec-icon"><svg class="icon"><use href="#i-target"/></svg></span>
+                  <p><strong>Recomendación</strong><span>El sistema mostrará una acción preventiva según el nivel de riesgo.</span></p>
+                </div>
+                <p class="fine-print" id="resultThresholdNote">Umbrales simulados · Bajo &lt; 20% · Moderado 20–&lt;50% · Alto ≥ 50%.</p>
+              </article>
+            </aside>
+          </div>
+        </section>
+
+        <!-- ============================ SIMULADOR ============================ -->
+        <section class="view" id="view-simulator">
+          <div class="grid-2 grid-sim-top">
+            <article class="card">
+              <div class="card-head">
+                <div><p class="card-kicker">Parámetros</p><h3>Simulación de accesos</h3></div>
+                <span class="tag">Monte Carlo</span>
+              </div>
+              <p class="section-text">Modela los intentos fallidos como una distribución binomial. Cada acceso es un experimento: se sortea si es malicioso y cuántos fallos presenta antes de entrar.</p>
+              <div class="field-grid">
+                <label class="field"><span>Accesos simulados</span><input id="simRuns" type="number" value="10000" min="100" max="100000" step="100"></label>
+                <label class="field"><span>Intentos por acceso</span><input id="simAttempts" type="number" value="8" min="1" max="30"></label>
+                <label class="field"><span>Prevalencia P(S)</span><small>Ataques reales en el tráfico</small><span class="percent-field"><input id="simPrevalence" type="number" value="5" min="0" max="100" step="0.1"><b>%</b></span></label>
+                <label class="field"><span>P(fallo | sospechoso)</span><small>Probabilidad de fallo por intento</small><span class="percent-field"><input id="simSuspicious" type="number" value="55" min="0" max="100" step="0.1"><b>%</b></span></label>
+                <label class="field"><span>P(fallo | legítimo)</span><small>Errores humanos normales</small><span class="percent-field"><input id="simLegit" type="number" value="8" min="0" max="100" step="0.1"><b>%</b></span></label>
+                <label class="field"><span>Alarma desde k fallos</span><small>Umbral de detección</small><input id="simThreshold" type="number" value="4" min="0" max="30"></label>
+              </div>
+              <button class="btn btn-primary" id="simRun"><svg class="icon"><use href="#i-play"/></svg> Ejecutar simulación</button>
+              <p class="form-message" id="simMessage" aria-live="polite"></p>
+            </article>
+
+            <article class="card result-card sim-result">
+              <div class="card-head">
+                <div><p class="card-kicker">Resultado teórico</p><h3>Riesgo posterior de alarma</h3></div>
+                <span class="tag tag-wait" id="simRiskTag">—</span>
+              </div>
+              <div class="gauge gauge-sm" id="simGauge" style="--value:0">
+                <div class="gauge-core"><strong id="simPosterior">—</strong><small>P(S | alarma)</small></div>
+              </div>
+              <div class="mini-metrics" id="simTheory">
+                <div><small>P(alarma | S)</small><strong>—</strong></div>
+                <div><small>P(alarma | ¬S)</small><strong>—</strong></div>
+                <div><small>Alarmas esperadas</small><strong>—</strong></div>
+                <div><small>VPP teórico</small><strong>—</strong></div>
+              </div>
+              <p class="fine-print">El VPP indica qué proporción de las alarmas corresponde a ataques reales: la métrica clave cuando la prevalencia es baja.</p>
+            </article>
+          </div>
+
+          <article class="card">
+            <div class="card-head">
+              <div><p class="card-kicker">Distribución binomial</p><h3>Intentos fallidos por hipótesis</h3></div>
+              <div class="chart-legend compact"><span><i class="legend-dot accent"></i>Sospechoso</span><span><i class="legend-dot muted"></i>Legítimo</span></div>
+            </div>
+            <div class="chart-box">
+              <canvas id="simPmfChart"></canvas>
+              <div class="chart-empty" id="simPmfEmpty">Ejecuta la simulación para ver las distribuciones.</div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-head">
+              <div><p class="card-kicker">Inferencia bayesiana</p><h3>Riesgo posterior según el umbral k</h3></div>
+              <span class="tag">Curva de decisión</span>
+            </div>
+            <div class="chart-box">
+              <canvas id="simCurveChart"></canvas>
+              <div class="chart-empty" id="simCurveEmpty">La curva compara el riesgo para cada umbral de fallos.</div>
+            </div>
+          </article>
+
+          <div class="grid-2">
+            <article class="card">
+              <div class="card-head"><div><p class="card-kicker">Clasificación</p><h3>Matriz de confusión</h3></div><span class="tag" id="simRunsTag">—</span></div>
+              <div class="confusion" id="simConfusion">
+                <div class="confusion-empty">Sin resultados todavía.</div>
+              </div>
+              <p class="fine-print">Filas: realidad. Columnas: decisión del modelo. La diagonal son los aciertos.</p>
+            </article>
+            <article class="card">
+              <div class="card-head"><div><p class="card-kicker">Desempeño</p><h3>Métricas de la simulación</h3></div><span class="tag">Simulado vs. teórico</span></div>
+              <div class="metrics-grid" id="simMetrics">
+                <div class="metric-placeholder">Ejecuta la simulación para calcular precisión, sensibilidad, especificidad y F1.</div>
+              </div>
+            </article>
+          </div>
+
+          <article class="card">
+            <div class="card-head">
+              <div><p class="card-kicker">Ley de los grandes números</p><h3>Convergencia de la precisión</h3></div>
+              <span class="tag" id="simConvergenceTag">—</span>
+            </div>
+            <div class="chart-box">
+              <canvas id="simConvergence"></canvas>
+              <div class="chart-empty" id="simConvergenceEmpty">La precisión observada se acercará al VPP teórico al aumentar las simulaciones.</div>
+            </div>
+          </article>
+        </section>
+
+        <!-- ============================ SECUENCIAL ============================ -->
+        <section class="view" id="view-sequential">
+          <div class="grid-2">
+            <article class="card">
+              <div class="card-head">
+                <div><p class="card-kicker">Entrada</p><h3>Cadena de evidencias</h3></div>
+                <button class="btn btn-small btn-ghost" id="addEvidence" type="button"><svg class="icon"><use href="#i-plus"/></svg> Agregar</button>
+              </div>
+              <p class="section-text">Cada evidencia nueva actualiza la probabilidad anterior. El orden importa menos de lo que parece: con evidencia independiente, el posterior final es el mismo.</p>
+              <label class="field"><span>Probabilidad inicial P(S)</span><span class="percent-field"><input id="seqPrior" type="number" value="5" min="0" max="100" step="0.1"><b>%</b></span></label>
+              <div id="seqEvidenceList" class="seq-list"></div>
+              <button class="btn btn-primary" id="seqRun"><svg class="icon"><use href="#i-layers"/></svg> Actualizar creencias</button>
+              <p class="form-message" id="seqMessage" aria-live="polite"></p>
+            </article>
+
+            <article class="card">
+              <div class="card-head">
+                <div><p class="card-kicker">Resultado</p><h3>Posterior por evidencia</h3></div>
+                <span class="tag tag-wait" id="seqFinalTag">—</span>
+              </div>
+              <div class="chart-box">
+                <canvas id="seqChart"></canvas>
+                <div class="chart-empty" id="seqChartEmpty">Agrega evidencias y calcula para ver la evolución.</div>
+              </div>
+              <div class="seq-steps" id="seqSteps">
+                <p class="muted-text">Los pasos intermedios aparecerán aquí.</p>
+              </div>
+            </article>
+          </div>
+
+          <article class="card explainer-card">
+            <div class="explainer-icon"><svg class="icon"><use href="#i-sparkles"/></svg></div>
+            <div>
+              <p class="card-kicker">Por qué funciona</p>
+              <h3>El likelihood ratio mide la fuerza de cada evidencia.</h3>
+              <p>LR = P(E|S) / P(E|¬S). Un LR de 10 hace que el odds de ataque se multiplique por 10; un LR cercano a 1 no aporta información. La actualización secuencial es equivalente a aplicar Bayes una y otra vez, y demuestra por qué una señal aislada no debería disparar una alarma.</p>
+            </div>
+            <div class="formula-chip">odds<sub>post</sub> = odds<sub>prior</sub> × LR</div>
+          </article>
+        </section>
+
+        <!-- ============================ DISTRIBUCIONES ============================ -->
+        <section class="view" id="view-distributions">
+          <div class="dist-tabs" id="distTabs">
+            <button class="is-active" data-dist="binomial"><svg class="icon"><use href="#i-chart"/></svg> Binomial</button>
+            <button data-dist="poisson"><svg class="icon"><use href="#i-sigma"/></svg> Poisson</button>
+          </div>
+
+          <div class="grid-2">
+            <article class="card">
+              <div class="card-head">
+                <div><p class="card-kicker">Calculadora</p><h3 id="distTitle">Distribución binomial</h3></div>
+                <span class="tag" id="distLabel">B(10, 0.30)</span>
+              </div>
+              <p class="section-text" id="distDescription">Número de éxitos en n ensayos independientes con probabilidad p.</p>
+              <div class="field-grid" id="binomialFields">
+                <label class="field"><span>Ensayos n</span><input id="binomN" type="number" value="10" min="1" max="200"></label>
+                <label class="field"><span>Probabilidad p</span><span class="percent-field"><input id="binomP" type="number" value="30" min="0" max="100" step="0.1"><b>%</b></span></label>
+                <label class="field"><span>Valor k</span><input id="binomK" type="number" value="3" min="0" max="200"></label>
+              </div>
+              <div class="field-grid is-hidden" id="poissonFields">
+                <label class="field"><span>Tasa λ</span><input id="poissonLambda" type="number" value="4" min="0.01" max="100" step="0.1"></label>
+                <label class="field"><span>Valor k</span><input id="poissonK" type="number" value="3" min="0" max="200"></label>
+              </div>
+              <button class="btn btn-primary" id="distRun"><svg class="icon"><use href="#i-calculator"/></svg> Calcular</button>
+              <p class="form-message" id="distMessage" aria-live="polite"></p>
+            </article>
+
+            <article class="card">
+              <div class="card-head"><div><p class="card-kicker">Resumen</p><h3>Medidas de la distribución</h3></div><span class="tag" id="distKindTag">Binomial</span></div>
+              <div class="metrics-grid" id="distMetrics">
+                <div class="metric-placeholder">Completa los parámetros y calcula.</div>
+              </div>
+              <div class="dist-note" id="distNote">P(X = k) es la masa puntual; P(X ≤ k) acumula hasta k.</div>
+            </article>
+          </div>
+
+          <article class="card">
+            <div class="card-head">
+              <div><p class="card-kicker">Función de masa</p><h3 id="distChartTitle">Probabilidad de cada valor</h3></div>
+              <div class="chart-legend compact"><span><i class="legend-dot accent"></i>P(X = k)</span><span><i class="legend-dot highlight"></i>Valor elegido</span></div>
+            </div>
+            <div class="chart-box">
+              <canvas id="distChart"></canvas>
+              <div class="chart-empty" id="distChartEmpty">Calcula una distribución para ver su forma.</div>
+            </div>
+          </article>
+
+          <div class="grid-2">
+            <article class="card">
+              <div class="card-head"><div><p class="card-kicker">Conteo</p><h3>Permutaciones y combinaciones</h3></div><span class="tag">nPr · nCr</span></div>
+              <div class="field-grid">
+                <label class="field"><span>Total n</span><input id="combN" type="number" value="5" min="0" max="60"></label>
+                <label class="field"><span>Selección r</span><input id="combR" type="number" value="2" min="0" max="60"></label>
+              </div>
+              <button class="btn btn-ghost" id="combRun"><svg class="icon"><use href="#i-calculator"/></svg> Calcular</button>
+              <p class="form-message" id="combMessage" aria-live="polite"></p>
+              <div class="combo-grid" id="comboResults">
+                <div><small>Permutaciones P(n,r)</small><strong>20</strong><span>importa el orden</span></div>
+                <div><small>Combinaciones C(n,r)</small><strong>10</strong><span>no importa el orden</span></div>
+                <div><small>Con repetición nʳ</small><strong>25</strong><span>orden + repetición</span></div>
+                <div><small>n!</small><strong>120</strong><span>ordenar todo</span></div>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-head"><div><p class="card-kicker">Probabilidad</p><h3>Eventos compuestos</h3></div><span class="tag">En vivo</span></div>
+              <div class="field-grid">
+                <label class="field"><span>P(A)</span><span class="percent-field"><input id="eventA" type="number" value="30" min="0" max="100" step="0.1"><b>%</b></span></label>
+                <label class="field"><span>P(B)</span><span class="percent-field"><input id="eventB" type="number" value="20" min="0" max="100" step="0.1"><b>%</b></span></label>
+              </div>
+              <div class="segmented" id="eventMode">
+                <button data-mode="independent" class="is-active">Independientes</button>
+                <button data-mode="dependent">Dependientes</button>
+              </div>
+              <label class="field is-hidden" id="eventConditionalField"><span>P(B | A)</span><span class="percent-field"><input id="eventBA" type="number" value="50" min="0" max="100" step="0.1"><b>%</b></span></label>
+              <div class="event-results" id="eventResults"></div>
+              <p class="fine-print" id="eventFormula">P(A ∩ B) = P(A) · P(B) para eventos independientes.</p>
+            </article>
+          </div>
+        </section>
+
+        <!-- ============================ HISTORIAL ============================ -->
+        <section class="view" id="view-history">
+          <div class="stats-strip" id="historyStats"></div>
+          <div class="grid-2">
+            <article class="card">
+              <div class="card-head"><div><p class="card-kicker">Distribución</p><h3>Nivel de riesgo</h3></div><span class="tag" id="historyTotalTag">0 registros</span></div>
+              <div class="chart-box chart-box-sm">
+                <canvas id="historyDonut"></canvas>
+                <div class="chart-empty" id="historyDonutEmpty">Sin registros.</div>
+              </div>
+            </article>
+            <article class="card">
+              <div class="card-head"><div><p class="card-kicker">Frecuencia</p><h3>Resultados por intervalo</h3></div><span class="tag">0–100%</span></div>
+              <div class="chart-box chart-box-sm">
+                <canvas id="historyHistogram"></canvas>
+                <div class="chart-empty" id="historyHistogramEmpty">Sin registros.</div>
+              </div>
+            </article>
+          </div>
+
+          <article class="card">
+            <div class="card-head card-head-wrap">
+              <div><p class="card-kicker">Registro persistente</p><h3>Análisis guardados</h3></div>
+              <div class="table-tools">
+                <label class="search-field small"><svg class="icon"><use href="#i-search"/></svg><input id="historySearch" type="search" placeholder="Buscar caso…" aria-label="Buscar en el historial"></label>
+                <select id="historyRiskFilter" aria-label="Filtrar por riesgo">
+                  <option value="all">Todos</option>
+                  <option value="Bajo">Bajo</option>
+                  <option value="Moderado">Moderado</option>
+                  <option value="Alto">Alto</option>
+                </select>
+                <a class="btn btn-small btn-ghost" href="/api/export.csv"><svg class="icon"><use href="#i-download"/></svg> CSV</a>
+                <button class="btn btn-small btn-ghost" data-action="seed"><svg class="icon"><use href="#i-sparkles"/></svg> Demo</button>
+                <button class="icon-btn icon-btn-sm" id="historyClear" aria-label="Borrar historial"><svg class="icon"><use href="#i-trash"/></svg></button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Fecha</th><th>Caso</th><th>P(S)</th><th>P(E|S)</th><th>P(E|¬S)</th><th>Posterior</th><th>Riesgo</th><th></th></tr></thead>
+                <tbody id="historyBody"></tbody>
+              </table>
+            </div>
+            <div class="table-foot" id="historyFoot">Cargando registros…</div>
+          </article>
+        </section>
+
+        <!-- ============================ CONCEPTOS ============================ -->
+        <section class="view" id="view-concepts">
+          <div class="concept-hero card">
+            <div>
+              <p class="card-kicker">El motor estadístico</p>
+              <h2>Una alarma es una hipótesis, no una certeza.</h2>
+              <p>BayesGuard convierte señales dispersas en una probabilidad interpretable. Cada herramienta del panel ilustra un concepto del curso: probabilidad condicional, distribuciones, inferencia y simulación.</p>
+              <div class="hero-actions">
+                <button class="btn btn-primary" data-view-link="analysis">Probar el teorema <svg class="icon"><use href="#i-arrow-right"/></svg></button>
+                <button class="btn btn-ghost" data-view-link="simulator">Ver Monte Carlo</button>
+              </div>
+            </div>
+            <div class="concept-formula">
+              <span>P(S | E)</span>
+              <div><b>P(E | S) · P(S)</b><hr><b>P(E)</b></div>
+              <small>Posterior = verosimilitud × prior / evidencia</small>
+            </div>
+          </div>
+
+          <div class="concept-grid">
+            <article class="card concept-card concept-wide">
+              <span class="concept-num">01</span>
+              <h3>Teorema de Bayes</h3>
+              <p>Actualiza una creencia previa cuando llega evidencia nueva. Es la base de la detección explicable: no solo dice “riesgo alto”, también muestra por qué.</p>
+              <div class="worked-example">
+                <div><small>Prior P(S)</small><strong>5%</strong></div>
+                <div><small>P(E | S)</small><strong>80%</strong></div>
+                <div><small>P(E | ¬S)</small><strong>10%</strong></div>
+                <div class="accent"><small>Posterior</small><strong>29.63%</strong></div>
+              </div>
+              <p class="formula-line">P(E) = 0.80·0.05 + 0.10·0.95 = 0.135 → P(S|E) = 0.04 / 0.135 = 0.2963</p>
+            </article>
+
+            <article class="card concept-card">
+              <span class="concept-num">02</span>
+              <h3>Probabilidad condicional</h3>
+              <p>P(E|S) no es lo mismo que P(S|E). Confundirlas produce la falacia del fiscal: una prueba con 95% de sensibilidad no implica 95% de probabilidad de ataque cuando la prevalencia es baja.</p>
+              <p class="formula-line">P(A|B) = P(A ∩ B) / P(B)</p>
+            </article>
+
+            <article class="card concept-card">
+              <span class="concept-num">03</span>
+              <h3>Eventos independientes</h3>
+              <p>Dos señales independientes multiplican sus probabilidades. Una IP inusual (2%) y un acceso de madrugada (5%) ocurren juntos el 0,1% de las veces.</p>
+              <p class="formula-line">P(A ∩ B) = 0.02 × 0.05 = 0.001</p>
+            </article>
+
+            <article class="card concept-card">
+              <span class="concept-num">04</span>
+              <h3>Eventos dependientes</h3>
+              <p>Si un dispositivo nuevo (10%) tiene 40% de probabilidad de fallar en el primer intento, la intersección usa la condicional, no el producto de marginales.</p>
+              <p class="formula-line">P(A ∩ B) = 0.10 × 0.40 = 0.04</p>
+            </article>
+
+            <article class="card concept-card">
+              <span class="concept-num">05</span>
+              <h3>Principio de conteo</h3>
+              <p>Si hay 3 tipos de alerta y 4 franjas horarias, existen 12 combinaciones posibles. El conteo fundamenta los espacios muestrales y las probabilidades clásicas.</p>
+              <p class="formula-line">3 × 4 = 12 combinaciones</p>
+            </article>
+
+            <article class="card concept-card">
+              <span class="concept-num">06</span>
+              <h3>Permutaciones y combinaciones</h3>
+              <p>El orden importa al priorizar alertas, pero no al elegir un subconjunto de casos para auditar. V(5,2)=20; C(5,2)=10; ordenar 3 alertas: 3!=6.</p>
+              <p class="formula-line">P(n,r) = n!/(n−r)! · C(n,r) = n!/(r!(n−r)!)</p>
+            </article>
+
+            <article class="card concept-card">
+              <span class="concept-num">07</span>
+              <h3>Distribución binomial</h3>
+              <p>Modela el número de intentos fallidos en n ensayos. En el simulador, cada acceso sortea sus fallos según la hipótesis (sospechoso o legítimo).</p>
+              <p class="formula-line">P(X=k) = C(n,k) pᵏ (1−p)ⁿ⁻ᵏ · μ = np</p>
+            </article>
+
+            <article class="card concept-card">
+              <span class="concept-num">08</span>
+              <h3>Distribución de Poisson</h3>
+              <p>Cuenta eventos raros en un intervalo: alertas por hora, accesos a un puerto, intentos desde una IP. Su media y su varianza son iguales a λ.</p>
+              <p class="formula-line">P(X=k) = e⁻λ λᵏ / k! · μ = σ² = λ</p>
+            </article>
+
+            <article class="card concept-card">
+              <span class="concept-num">09</span>
+              <h3>Ley de los grandes números</h3>
+              <p>Al repetir la simulación, la precisión observada converge al valor teórico. Es la justificación práctica del Monte Carlo: más ensayos, menos ruido.</p>
+              <p class="formula-line">P̄ₙ → p cuando n → ∞</p>
+            </article>
+
+            <article class="card concept-card">
+              <span class="concept-num">10</span>
+              <h3>Intervalos de confianza</h3>
+              <p>El historial muestra un intervalo de Wilson al 95% para la proporción de casos de alto riesgo. Con pocos registros el intervalo es amplio: la incertidumbre se hace visible.</p>
+              <p class="formula-line">p̂ ± z √(p̂(1−p̂)/n)</p>
+            </article>
+
+            <article class="card concept-card">
+              <span class="concept-num">11</span>
+              <h3>Sensibilidad y especificidad</h3>
+              <p>La matriz de confusión separa aciertos de errores. Un modelo puede detectar todo y aun así generar demasiadas falsas alarmas si la prevalencia es baja: por eso importa el VPP.</p>
+              <p class="formula-line">VPP = VP / (VP + FP) · Sens. = VP / (VP + FN)</p>
+            </article>
+
+            <article class="card concept-card concept-wide">
+              <span class="concept-num">12</span>
+              <h3>Del dato a la decisión</h3>
+              <p>BayesGuard usa umbrales configurables para traducir probabilidades en acciones: observar, verificar o bloquear. Los umbrales son una decisión de política, no una propiedad matemática; por eso se pueden ajustar en Configuración y se registran con cada análisis.</p>
+              <div class="decision-row">
+                <span class="risk-pill bajo">Bajo · observar</span>
+                <span class="risk-pill moderado">Moderado · verificar</span>
+                <span class="risk-pill alto">Alto · contener</span>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ============================ CONFIGURACIÓN ============================ -->
+        <section class="view" id="view-settings">
+          <div class="grid-2">
+            <article class="card">
+              <div class="card-head"><div><p class="card-kicker">Perfil</p><h3>Tu identidad en el panel</h3></div><span class="tag">Local</span></div>
+              <div class="field-grid profile-fields">
+                <label class="field"><span>Nombre</span><input id="settingsName" type="text" maxlength="40" placeholder="Bryan"></label>
+                <label class="field"><span>Rol</span><input id="settingsRole" type="text" maxlength="60" placeholder="Analista de seguridad"></label>
+                <label class="field field-full"><span>Correo</span><input id="settingsEmail" type="email" maxlength="80" placeholder="analista@bayesguard.io"></label>
+              </div>
+              <button class="btn btn-primary" id="saveProfile"><svg class="icon"><use href="#i-check"/></svg> Guardar perfil</button>
+              <p class="form-message" id="profileMessage" aria-live="polite"></p>
+            </article>
+
+            <article class="card">
+              <div class="card-head"><div><p class="card-kicker">Política de decisión</p><h3>Umbrales de riesgo</h3></div><span class="tag" id="thresholdTag">20% / 50%</span></div>
+              <p class="section-text">Ajusta cuándo una probabilidad posterior se convierte en alerta. Se aplican a los nuevos análisis y a la actualización secuencial.</p>
+              <label class="range-field"><span>Umbral moderado <b id="thresholdMediumValue">20%</b></span><input id="thresholdMedium" type="range" min="5" max="60" step="1" value="20"></label>
+              <label class="range-field"><span>Umbral alto <b id="thresholdHighValue">50%</b></span><input id="thresholdHigh" type="range" min="25" max="90" step="1" value="50"></label>
+              <div class="threshold-preview">
+                <span class="risk-pill bajo">Bajo</span>
+                <span class="risk-pill moderado">Moderado</span>
+                <span class="risk-pill alto">Alto</span>
+              </div>
+              <button class="btn btn-primary" id="saveThresholds"><svg class="icon"><use href="#i-check"/></svg> Guardar umbrales</button>
+              <p class="form-message" id="thresholdMessage" aria-live="polite"></p>
+            </article>
+
+            <article class="card">
+              <div class="card-head"><div><p class="card-kicker">Persistencia</p><h3>Fuente de datos</h3></div><span class="tag" id="backendTag">—</span></div>
+              <div class="backend-box">
+                <span class="backend-icon"><svg class="icon"><use href="#i-database"/></svg></span>
+                <div><strong id="backendName">Comprobando…</strong><p id="backendDetail">Consultando el estado de la base de datos.</p></div>
+              </div>
+              <p class="fine-print">BayesGuard usa MySQL si está disponible. Si no, guarda en un archivo SQLite local para que la demostración funcione sin configuración adicional.</p>
+              <button class="btn btn-ghost" id="refreshBackend"><svg class="icon"><use href="#i-refresh"/></svg> Volver a comprobar</button>
+            </article>
+
+            <article class="card">
+              <div class="card-head"><div><p class="card-kicker">Datos</p><h3>Acciones del historial</h3></div><span class="tag" id="settingsCount">0 registros</span></div>
+              <div class="action-list">
+                <div><div><strong>Cargar demostración</strong><p>Inserta 16 casos simulados con distintos niveles de riesgo.</p></div><button class="btn btn-small btn-ghost" data-action="seed"><svg class="icon"><use href="#i-sparkles"/></svg> Cargar</button></div>
+                <div><div><strong>Exportar CSV</strong><p>Descarga todos los análisis con sus probabilidades.</p></div><a class="btn btn-small btn-ghost" href="/api/export.csv"><svg class="icon"><use href="#i-download"/></svg> Exportar</a></div>
+                <div><div><strong>Borrar historial</strong><p>Elimina los registros guardados. No se puede deshacer.</p></div><button class="btn btn-small btn-danger-ghost" id="settingsClear"><svg class="icon"><use href="#i-trash"/></svg> Borrar</button></div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ============================ SOPORTE ============================ -->
+        <section class="view" id="view-support">
+          <div class="support-hero card">
+            <span class="support-icon"><svg class="icon"><use href="#i-lifebuoy"/></svg></span>
+            <div>
+              <p class="card-kicker">Acerca del proyecto</p>
+              <h2>BayesGuard · Estadística aplicada a la ciberseguridad</h2>
+              <p>Prototipo universitario que detecta accesos sospechosos con modelos probabilísticos explicables. Todos los casos, umbrales y datos son simulados: no sustituye una solución comercial de seguridad.</p>
+              <div class="hero-actions">
+                <button class="btn btn-primary" data-view-link="concepts">Leer los conceptos</button>
+                <button class="btn btn-ghost" data-view-link="analysis">Hacer un análisis</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <article class="card">
+              <div class="card-head"><div><p class="card-kicker">Guía rápida</p><h3>Cómo usar el panel</h3></div><span class="tag">3 pasos</span></div>
+              <ol class="steps-list">
+                <li><span>1</span><div><strong>Analiza un acceso</strong><p>Elige un caso, ajusta las probabilidades y guarda el resultado.</p></div></li>
+                <li><span>2</span><div><strong>Explora la estadística</strong><p>Simula miles de accesos y revisa la matriz de confusión.</p></div></li>
+                <li><span>3</span><div><strong>Revisa el historial</strong><p>Observa la tendencia, la distribución y los intervalos de confianza.</p></div></li>
+              </ol>
+            </article>
+
+            <article class="card">
+              <div class="card-head"><div><p class="card-kicker">Ejecución local</p><h3>Comandos del proyecto</h3></div><span class="tag">PowerShell</span></div>
+              <div class="code-block"><code>py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+python app.py</code><button class="copy-btn" id="copyCommands" aria-label="Copiar comandos"><svg class="icon"><use href="#i-check"/></svg></button></div>
+              <p class="fine-print">Abre <strong>http://127.0.0.1:5000</strong>. MySQL es opcional: sin base de datos, el panel usa SQLite automáticamente.</p>
+            </article>
+
+            <article class="card">
+              <div class="card-head"><div><p class="card-kicker">Alcance</p><h3>Qué incluye el prototipo</h3></div></div>
+              <ul class="check-list">
+                <li><svg class="icon"><use href="#i-check"/></svg> Teorema de Bayes y actualización secuencial</li>
+                <li><svg class="icon"><use href="#i-check"/></svg> Simulación Monte Carlo con métricas de clasificación</li>
+                <li><svg class="icon"><use href="#i-check"/></svg> Distribuciones binomial y de Poisson</li>
+                <li><svg class="icon"><use href="#i-check"/></svg> Estadística descriptiva e intervalos de confianza</li>
+                <li><svg class="icon"><use href="#i-check"/></svg> Persistencia MySQL o SQLite y exportación CSV</li>
+              </ul>
+            </article>
+
+            <article class="card">
+              <div class="card-head"><div><p class="card-kicker">Aviso</p><h3>Uso responsable</h3></div><span class="tag">Datos simulados</span></div>
+              <p class="section-text">Las probabilidades ingresadas son supuestos del usuario. El sistema no inspecciona tráfico real ni identifica personas. En un escenario real, un falso positivo puede afectar a alguien: por eso la evaluación debe combinar contexto, revisión humana y auditoría.</p>
+              <div class="notice-box"><svg class="icon"><use href="#i-alert"/></svg><span>No uses este prototipo como única fuente para bloquear accesos o tomar decisiones disciplinarias.</span></div>
+            </article>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
