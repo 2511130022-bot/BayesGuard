@@ -1,0 +1,1386 @@
+<!doctype html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BayesGuard · Inferencia Estadística y Auditoría de Accesos</title>
+  <meta name="description" content="Sistema académico demostrativo de análisis estadístico de accesos de laboratorio, Teorema de Bayes, árboles de probabilidad, distribuciones y reportes.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/vendor/chart.umd.min.js"></script>
+</head>
+<body>
+  <svg class="svg-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-mark" viewBox="0 0 24 24"><path d="M12 2.5 20 6v5.8c0 5-3.4 8.9-8 10.7-4.6-1.8-8-5.7-8-10.7V6l8-3.5Z"/><path d="M7.5 13.5c2-4.5 4-4.5 5.5-1s3 2 4.5-2.5"/></symbol>
+    <symbol id="i-dashboard" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></symbol>
+    <symbol id="i-register" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/><rect x="3" y="3" width="18" height="18" rx="4"/></symbol>
+    <symbol id="i-table" viewBox="0 0 24 24"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v11a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5v-11Z"/><path d="M4 9.5h16M4 14.5h16M9.5 9.5V20"/></symbol>
+    <symbol id="i-sigma" viewBox="0 0 24 24"><path d="M18 4H6l6.5 8L6 20h12"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.5a7 7 0 0 0-7 7v3.3l-1.4 2.3a1 1 0 0 0 .85 1.5h15.1a1 1 0 0 0 .85-1.5L19 13.8v-3.3a7 7 0 0 0-7-7Z"/><path d="M9.5 18.5a2.5 2.5 0 0 0 5 0"/></symbol>
+    <symbol id="i-report" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"/><path d="M14 3v5h5M8.5 13h7M8.5 17h4.5"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.3"/><path d="M21 3v6h-6"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></symbol>
+    <symbol id="i-printer" viewBox="0 0 24 24"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v5M14 11v5"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m7 4 13 8-13 8V4Z"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2 12h2.5M19.5 12H22M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+    <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M10 6H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H12v17H6.5A2.5 2.5 0 0 0 4 21V5.5Z"/><path d="M20 5.5A2.5 2.5 0 0 0 17.5 3H12v17h5.5a2.5 2.5 0 0 1 2.5 1V5.5Z"/></symbol>
+    <symbol id="i-formula" viewBox="0 0 24 24"><path d="M9 19c1.5 0 2.2-1.2 2.5-3.2L13 7.5C13.3 5.5 14 4.5 15.5 4.5c.8 0 1.4.4 1.8.8"/><path d="M8.5 11.5h7"/><path d="M5 17.5c.4.8 1 1.5 2 1.5"/></symbol>
+    <symbol id="i-tree" viewBox="0 0 24 24"><circle cx="5" cy="12" r="2.2"/><circle cx="19" cy="6" r="2.2"/><circle cx="19" cy="18" r="2.2"/><path d="M7.2 11.2 16.8 6.8M7.2 12.8l9.6 4.4"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></symbol>
+  </svg>
+
+  <div class="workspace-shell" id="workspaceShell">
+    <!-- ============================ SIDEBAR PROPIO DE BAYESGUARD ============================ -->
+    <aside class="sidebar" aria-label="Módulos del sistema">
+      <div class="brand-header">
+        <a class="brand" href="#dashboard" data-view-link="dashboard" title="BayesGuard · Panorama general">
+          <span class="brand-logo" aria-hidden="true">
+            <svg viewBox="0 0 36 36" fill="none">
+              <rect x="2" y="2" width="32" height="32" rx="10" fill="rgba(255,255,255,0.14)" stroke="rgba(255,255,255,0.28)" stroke-width="1.5"/>
+              <path d="M18 7.5 27 11.2v6.6c0 5.6-3.8 9.9-9 11.9-5.2-2-9-6.3-9-11.9v-6.6L18 7.5Z" stroke="#93C5FD" stroke-width="1.8" fill="rgba(59,130,246,0.22)"/>
+              <path d="M12.2 19.5c2.2-5.2 4.2-5.2 5.8-1.2 1.5 3.6 3.3 2.4 5.2-2.6" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span class="brand-text">
+            <strong>BayesGuard</strong>
+            <small>Inferencia &amp; Auditoría</small>
+          </span>
+        </a>
+        <button class="sidebar-collapse-btn" type="button" id="sidebarCollapseBtn" title="Contraer o expandir navegación" aria-label="Alternar barra lateral">
+          <svg class="icon"><use href="#i-chevron-left"/></svg>
+        </button>
+      </div>
+
+      <nav class="nav-rail" aria-label="Navegación de módulos">
+        <span class="nav-section-title">Operación</span>
+        <button class="nav-link is-active" type="button" data-view="dashboard" title="Panorama general">
+          <span class="nav-ico"><svg class="icon"><use href="#i-dashboard"/></svg></span>
+          <span class="nav-label">Panorama</span>
+        </button>
+        <button class="nav-link" type="button" data-view="register" title="Registro y evaluación en vivo">
+          <span class="nav-ico"><svg class="icon"><use href="#i-register"/></svg></span>
+          <span class="nav-label">Registrar acceso</span>
+        </button>
+        <button class="nav-link" type="button" data-view="events" title="Consulta de bitácora">
+          <span class="nav-ico"><svg class="icon"><use href="#i-table"/></svg></span>
+          <span class="nav-label">Bitácora</span>
+          <span class="nav-count" id="navEventsCount">0</span>
+        </button>
+
+        <span class="nav-section-title">Modelos y Reglas</span>
+        <button class="nav-link" type="button" data-view="statistics" title="Calculadoras y simulaciones">
+          <span class="nav-ico"><svg class="icon"><use href="#i-sigma"/></svg></span>
+          <span class="nav-label">Modelos estadísticos</span>
+        </button>
+        <button class="nav-link" type="button" data-view="alerts" title="Alertas y revisión">
+          <span class="nav-ico"><svg class="icon"><use href="#i-alert"/></svg></span>
+          <span class="nav-label">Alertas</span>
+          <span class="nav-badge" id="navAlertsBadge" hidden>0</span>
+        </button>
+        <button class="nav-link" type="button" data-view="reports" title="Reportes exportables">
+          <span class="nav-ico"><svg class="icon"><use href="#i-report"/></svg></span>
+          <span class="nav-label">Reportes</span>
+        </button>
+
+        <div class="nav-divider"></div>
+
+        <button class="nav-link nav-link-demo" type="button" id="sidebarFormulaLabBtn" title="Explorar fórmulas aplicadas con datos reales">
+          <span class="nav-ico"><svg class="icon"><use href="#i-book"/></svg></span>
+          <span class="nav-label">Aula de fórmulas</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="profile-footer-btn" type="button" id="openPolicyBtn" title="Umbrales de decisión y base de datos">
+          <span class="profile-avatar" id="dbChip">
+            <svg class="icon"><use href="#i-database"/></svg>
+            <span class="status-dot" id="dbDot"></span>
+          </span>
+          <span class="profile-copy">
+            <strong id="dbChipText">SQLite local</strong>
+            <small id="dbCountText">Verificando…</small>
+            <span class="profile-sub-tag" id="sidebarThresholdLabel">Política 20% / 50%</span>
+          </span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ============================ MAIN WORKSPACE ============================ -->
+    <div class="workspace-main">
+      <header class="workspace-header no-print">
+        <div class="header-titles">
+          <div class="breadcrumb">
+            <span class="crumb-root">BayesGuard</span>
+            <span class="crumb-sep">/</span>
+            <span class="crumb-current" id="viewEyebrow">Panorama general</span>
+          </div>
+          <h1 id="viewTitle">Actividad del laboratorio e inferencia bayesiana</h1>
+        </div>
+
+        <div class="header-controls">
+          <button class="cmd-trigger" type="button" id="openCmdBtn" aria-label="Buscar eventos, casos o fórmulas (Ctrl+K)">
+            <svg class="icon"><use href="#i-search"/></svg>
+            <span>Buscar evento, IP, caso o fórmula…</span>
+            <kbd>Ctrl K</kbd>
+          </button>
+
+          <button class="btn btn-demo-pill" type="button" id="openFormulaLabBtn" title="Abrir ventana interactiva con las fórmulas aplicadas en el sistema">
+            <svg class="icon"><use href="#i-formula"/></svg>
+            <span>Ver fórmulas aplicadas</span>
+          </button>
+
+          <button class="btn btn-primary btn-pill" type="button" data-view-link="register">
+            <svg class="icon"><use href="#i-plus"/></svg>
+            <span>Nuevo evento</span>
+          </button>
+
+          <button class="icon-circle-btn" type="button" id="themeToggleBtn" aria-label="Alternar tema claro u oscuro" title="Cambiar entre modo claro suave y modo oscuro sereno">
+            <svg class="icon" id="themeIcon"><use href="#i-moon"/></svg>
+          </button>
+
+          <button class="icon-circle-btn" type="button" id="headerSettingsBtn" aria-label="Configurar umbrales" title="Umbrales de decisión y datos sintéticos">
+            <svg class="icon"><use href="#i-settings"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="workspace-content" id="mainScroll">
+        <!-- ====================================================================
+             MÓDULO 1: PANORAMA / DASHBOARD
+             ==================================================================== -->
+        <section class="view is-active" id="view-dashboard" aria-label="Dashboard operativo">
+          <!-- Resumen superior propio de BayesGuard: Inferencia + Demostración interactiva -->
+          <div class="overview-banners-grid">
+            <article class="overview-banner overview-banner-primary">
+              <div class="overview-banner-main">
+                <div class="banner-eyebrow-row">
+                  <span class="calm-live-pill"><span class="live-dot"></span> Motor estadístico activo</span>
+                  <span class="calm-meta-pill">Teorema de Bayes + Reglas R-01…R-06</span>
+                </div>
+                <h2 id="heroMainHeadline">Evaluando accesos de laboratorio…</h2>
+                <p id="heroSubText">Cada evento se descompone en tasa base P(S), razón de verosimilitud (LR) y probabilidad posterior P(S | E).</p>
+                <div class="banner-actions-row">
+                  <button class="btn btn-primary btn-pill" type="button" id="heroDemoLatestBtn">
+                    <svg class="icon"><use href="#i-tree"/></svg>
+                    <span>Demostrar caso paso a paso</span>
+                  </button>
+                  <button class="btn btn-subtle btn-pill" type="button" data-open-formula="bayes">
+                    <svg class="icon"><use href="#i-formula"/></svg>
+                    <span>Explorar ecuacionario en vivo</span>
+                  </button>
+                </div>
+              </div>
+              <div class="overview-mini-formula" id="heroMiniFormulaPreview">
+                <span class="omf-label">Fórmula central activa</span>
+                <div class="omf-eq">
+                  P(S|E) = <span class="frac"><span>P(E|S)·P(S)</span><span>P(E)</span></span>
+                </div>
+                <small id="heroPendingText">Haz clic en cualquier registro para ver su sustitución numérica</small>
+              </div>
+            </article>
+
+            <article class="overview-banner overview-banner-side">
+              <div class="side-banner-top">
+                <span class="side-banner-kicker">Triaje e inferencia muestral</span>
+                <button class="formula-mini-btn" type="button" data-open-formula="wilson" title="Ver demostración del Intervalo de Wilson">ƒ(x) IC Wilson</button>
+              </div>
+              <div class="side-banner-stat" id="heroPendingBig">0 alertas pendientes</div>
+              <p class="side-banner-desc" id="heroWilsonMini">Intervalo de confianza al 95% para proporción de riesgo alto.</p>
+              <div class="side-banner-links">
+                <button class="link-btn" type="button" data-view-link="alerts">
+                  <span>Abrir cola de revisión</span>
+                  <svg class="icon"><use href="#i-arrow-right"/></svg>
+                </button>
+                <button class="link-btn teal-link" type="button" data-view-link="statistics">
+                  <span>Ir a simuladores</span>
+                  <svg class="icon"><use href="#i-arrow-right"/></svg>
+                </button>
+              </div>
+            </article>
+          </div>
+
+          <!-- 4 Indicadores con acceso directo a la demostración matemática de cada métrica -->
+          <div class="kpi-strip" id="dashKpiStrip">
+            <div class="kpi-cell">
+              <div class="kpi-top">
+                <span class="kpi-label">Muestra de eventos (n)</span>
+                <span class="kpi-pill-tag">Bitácora</span>
+              </div>
+              <strong class="kpi-value" id="kpiTotalEvents">0</strong>
+              <span class="kpi-meta" id="kpiFailureRate">0.0% fallidos o bloqueados</span>
+            </div>
+
+            <div class="kpi-cell">
+              <div class="kpi-top">
+                <span class="kpi-label">Posterior medio P(S|E)</span>
+                <button class="formula-mini-btn" type="button" data-open-formula="descriptive" title="Ver fórmula de media muestral y pendiente OLS">ƒ(x) Media / OLS</button>
+              </div>
+              <strong class="kpi-value" id="kpiAvgPosterior">0.00%</strong>
+              <span class="kpi-meta" id="kpiTrendMeta">Tendencia estable</span>
+            </div>
+
+            <div class="kpi-cell">
+              <div class="kpi-top">
+                <span class="kpi-label">Alertas generadas</span>
+                <button class="formula-mini-btn" type="button" data-open-formula="rules" title="Ver cómo el Factor LR activa alertas">ƒ(x) Factor LR</button>
+              </div>
+              <strong class="kpi-value kpi-warn" id="kpiActiveAlerts">0</strong>
+              <span class="kpi-meta" id="kpiPendingMeta">0 pendientes de revisión</span>
+            </div>
+
+            <div class="kpi-cell">
+              <div class="kpi-top">
+                <span class="kpi-label">IC Wilson 95% · Riesgo alto</span>
+                <button class="formula-mini-btn" type="button" data-open-formula="wilson" title="Ver sustitución numérica del Intervalo de Wilson">ƒ(x) Ver cálculo</button>
+              </div>
+              <strong class="kpi-value kpi-mono-sm" id="kpiWilsonCi">0.0–0.0%</strong>
+              <span class="kpi-meta" id="kpiHighRateMeta">Proporción inferencial</span>
+            </div>
+          </div>
+
+          <div class="dash-asymmetric">
+            <article class="panel dash-chart-panel">
+              <div class="panel-head panel-head-wrap">
+                <div>
+                  <span class="panel-kicker">Serie cronológica</span>
+                  <h2>Evolución de probabilidad posterior P(S | E)</h2>
+                </div>
+                <div class="panel-tools">
+                  <div class="segmented" id="dashSeriesSource" role="tablist" aria-label="Fuente de la gráfica">
+                    <button type="button" class="is-active" data-source="events">Eventos lab</button>
+                    <button type="button" data-source="analyses">Casos Bayes</button>
+                  </div>
+                  <div class="segmented" id="dashRange" aria-label="Rango de registros">
+                    <button type="button" data-range="10">10</button>
+                    <button type="button" data-range="25">25</button>
+                    <button type="button" data-range="0" class="is-active">Todos</button>
+                  </div>
+                </div>
+              </div>
+              <div class="chart-stage chart-stage-lg">
+                <canvas id="dashTimelineChart"></canvas>
+                <div class="empty-state" id="dashChartEmpty" hidden>
+                  <p>No hay registros disponibles para graficar.</p>
+                  <button class="btn btn-subtle btn-sm btn-pill" type="button" data-action="seed">Cargar datos sintéticos</button>
+                </div>
+              </div>
+              <div class="chart-foot">
+                <span class="legend-item"><i class="swatch low"></i>Bajo (&lt; <span class="js-med-lbl">20</span>%)</span>
+                <span class="legend-item"><i class="swatch medium"></i>Moderado (<span class="js-med-lbl">20</span>–&lt;<span class="js-high-lbl">50</span>%)</span>
+                <span class="legend-item"><i class="swatch high"></i>Alto (≥ <span class="js-high-lbl">50</span>%)</span>
+                <button class="link-btn teal-link chart-foot-right" type="button" data-open-formula="descriptive">Demostrar regresión OLS <svg class="icon"><use href="#i-chevron-right"/></svg></button>
+              </div>
+            </article>
+
+            <article class="panel dash-triage-panel">
+              <div class="panel-head">
+                <div>
+                  <span class="panel-kicker">Demostración rápida por evento</span>
+                  <h2>Casos prioritarios (clic para ver cálculo)</h2>
+                </div>
+                <button class="link-btn" type="button" data-view-link="alerts">Alertas <svg class="icon"><use href="#i-chevron-right"/></svg></button>
+              </div>
+              <div class="triage-feed" id="dashAlertsFeed"></div>
+            </article>
+          </div>
+
+          <div class="dash-bottom-grid">
+            <article class="panel">
+              <div class="panel-head">
+                <div>
+                  <span class="panel-kicker">Distribución empírica</span>
+                  <h3>Resultados de autenticación</h3>
+                </div>
+                <button class="link-btn" type="button" data-view-link="events">Bitácora <svg class="icon"><use href="#i-chevron-right"/></svg></button>
+              </div>
+              <div class="outcome-bars" id="dashOutcomeBars"></div>
+            </article>
+
+            <article class="panel">
+              <div class="panel-head">
+                <div>
+                  <span class="panel-kicker">Catálogo determinista + Bayes</span>
+                  <h3>Incidencia por regla</h3>
+                </div>
+                <button class="formula-mini-btn" type="button" data-open-formula="rules">ƒ(x) Ver reglas</button>
+              </div>
+              <div class="rule-mini-list" id="dashRuleBreakdown"></div>
+            </article>
+
+            <article class="panel">
+              <div class="panel-head">
+                <div>
+                  <span class="panel-kicker">Estadística descriptiva</span>
+                  <h3>Dispersión y cuantiles</h3>
+                </div>
+                <button class="formula-mini-btn" type="button" data-open-formula="descriptive">ƒ(x) Ver fórmulas</button>
+              </div>
+              <dl class="kv-grid" id="dashQuantiles"></dl>
+            </article>
+          </div>
+        </section>
+
+        <!-- ====================================================================
+             MÓDULO 2: REGISTRO DE EVENTOS
+             ==================================================================== -->
+        <section class="view" id="view-register" aria-label="Registro de eventos de laboratorio">
+          <div class="preset-bar">
+            <span class="preset-label">Escenarios demostrativos preconfigurados:</span>
+            <div class="preset-chips" id="eventPresetChips">
+              <button type="button" class="chip" data-ev-preset="normal">Acceso docente legítimo</button>
+              <button type="button" class="chip" data-ev-preset="bruteforce">Fuerza bruta externa (R-01 + R-02)</button>
+              <button type="button" class="chip" data-ev-preset="unregistered">Dispositivo BYOD con MFA (R-03 + R-05)</button>
+              <button type="button" class="chip" data-ev-preset="priv">Elevación nocturna root (R-04)</button>
+            </div>
+          </div>
+
+          <div class="split-workspace">
+            <form class="panel form-panel" id="eventRegisterForm" novalidate>
+              <div class="panel-head">
+                <div>
+                  <span class="panel-kicker">Captura de bitácora sintética</span>
+                  <h2>Registrar nuevo evento de acceso</h2>
+                </div>
+                <span class="soft-badge teal">Cálculo instantáneo</span>
+              </div>
+
+              <div class="form-grid-2">
+                <label class="field">
+                  <span class="field-label">Tipo de evento <em>*</em></span>
+                  <select id="evType" name="event_type" required>
+                    <option value="Inicio de sesión">Inicio de sesión</option>
+                    <option value="Autenticación MFA">Autenticación MFA</option>
+                    <option value="Acceso VPN">Acceso VPN</option>
+                    <option value="Consulta a base de datos">Consulta a base de datos</option>
+                    <option value="Transferencia de archivos">Transferencia de archivos</option>
+                    <option value="Elevación de privilegios">Elevación de privilegios</option>
+                    <option value="Intento por fuerza bruta">Intento por fuerza bruta</option>
+                  </select>
+                </label>
+
+                <label class="field">
+                  <span class="field-label">Resultado del evento <em>*</em></span>
+                  <select id="evOutcome" name="outcome" required>
+                    <option value="Exitoso">Exitoso</option>
+                    <option value="Fallido">Fallido</option>
+                    <option value="Bloqueado">Bloqueado</option>
+                    <option value="MFA requerido">MFA requerido</option>
+                  </select>
+                </label>
+
+                <label class="field">
+                  <span class="field-label">Usuario <em>*</em></span>
+                  <input id="evUsername" name="username" type="text" maxlength="80" placeholder="ej. alu.garcia o admin.redes" required autocomplete="off">
+                  <small class="field-hint">Prefijos <code>admin</code>, <code>root</code>, <code>svc</code> tienen perfil privilegiado.</small>
+                </label>
+
+                <label class="field">
+                  <span class="field-label">IP de laboratorio <em>*</em></span>
+                  <input id="evLabIp" name="lab_ip" type="text" maxlength="45" placeholder="ej. 192.168.56.105 o 198.51.100.42" required autocomplete="off" class="mono-input">
+                  <small class="field-hint" id="evSubnetHint">Subredes internas: 192.168.56.0/24 · 10.10.0.0/16 · Externas: 198.51.100.0/24</small>
+                </label>
+
+                <label class="field field-span-2">
+                  <span class="field-label">Dispositivo / estación <em>*</em></span>
+                  <input id="evDevice" name="device" type="text" maxlength="120" placeholder="ej. WS-LAB-05 · Windows 11 o Terminal no registrada · Linux" required autocomplete="off">
+                  <small class="field-hint">Usa <code>WS-LAB-XX</code> para equipos inventariados o indica si es externo / no registrado.</small>
+                </label>
+
+                <label class="field">
+                  <span class="field-label">Intentos fallidos previos</span>
+                  <input id="evFailures" name="failed_attempts" type="number" min="0" max="200" step="1" value="0" class="mono-input">
+                </label>
+
+                <div class="field field-checkbox-wrap">
+                  <span class="field-label">Contexto horario</span>
+                  <label class="check-row">
+                    <input id="evOffHours" name="off_hours" type="checkbox">
+                    <span>Fuera de horario académico (22:00–06:00)</span>
+                  </label>
+                </div>
+
+                <label class="field field-span-2">
+                  <span class="field-label">Observación técnica (opcional)</span>
+                  <textarea id="evNotes" name="notes" rows="2" maxlength="400" placeholder="Contexto de la sesión o motivo de prueba en laboratorio…"></textarea>
+                </label>
+              </div>
+
+              <div class="form-footer">
+                <button class="btn btn-primary btn-pill" type="submit" id="evSubmitBtn">
+                  <svg class="icon"><use href="#i-check"/></svg>
+                  <span>Guardar evento en bitácora</span>
+                </button>
+                <button class="btn btn-subtle btn-pill" type="button" id="evResetBtn">Limpiar</button>
+              </div>
+
+              <div class="save-confirmation" id="evSaveConfirmation" hidden role="status" aria-live="polite">
+                <div class="confirm-head">
+                  <span class="confirm-icon"><svg class="icon"><use href="#i-check"/></svg></span>
+                  <div>
+                    <strong id="evConfirmTitle">Evento guardado correctamente</strong>
+                    <small id="evConfirmMeta">Persistido en base de datos</small>
+                  </div>
+                  <span class="folio-pill" id="evConfirmFolio">EVT-0000</span>
+                </div>
+                <div class="confirm-grid" id="evConfirmDetails"></div>
+                <div class="confirm-actions">
+                  <button class="link-btn teal-link" type="button" id="evConfirmDemoBtn">Abrir ventana del proceso matemático <svg class="icon"><use href="#i-formula"/></svg></button>
+                  <button class="link-btn" type="button" data-view-link="events">Ver en Bitácora <svg class="icon"><use href="#i-arrow-right"/></svg></button>
+                  <button class="link-btn" type="button" data-view-link="alerts" id="evConfirmAlertLink">Ver en Alertas <svg class="icon"><use href="#i-arrow-right"/></svg></button>
+                </div>
+              </div>
+            </form>
+
+            <aside class="panel inspector-panel">
+              <div class="panel-head">
+                <div>
+                  <span class="panel-kicker">Evaluación matemática en tiempo real</span>
+                  <h3>Cómo se calcula el riesgo de este evento</h3>
+                </div>
+                <span class="status-pill bajo" id="evLiveRiskBadge">Bajo</span>
+              </div>
+
+              <div class="posterior-readout">
+                <div class="posterior-top-row">
+                  <div>
+                    <span class="readout-label">Probabilidad posterior P(S | E)</span>
+                    <strong class="readout-number" id="evLivePosterior">0.76%</strong>
+                  </div>
+                  <button class="btn btn-demo-pill btn-sm" type="button" id="evOpenLiveDemoBtn">
+                    <svg class="icon"><use href="#i-tree"/></svg>
+                    <span>Ver árbol y pasos</span>
+                  </button>
+                </div>
+                <div class="readout-meter">
+                  <div class="meter-track">
+                    <div class="meter-fill" id="evLiveMeter" style="width: 1%"></div>
+                  </div>
+                  <div class="meter-Scale"><span>0%</span><span>Moderado <b class="js-med-lbl">20</b>%</span><span>Alto <b class="js-high-lbl">50</b>%</span><span>100%</span></div>
+                </div>
+              </div>
+
+              <div class="live-formula-card" id="evLiveFormulaBox"></div>
+
+              <dl class="kv-grid kv-compact mt-sm">
+                <div><dt>Prior base P(S)</dt><dd id="evLivePrior">4.00%</dd></div>
+                <div><dt>Factor LR combinado</dt><dd id="evLiveLr">0.19×</dd></div>
+                <div><dt>Subred detectada</dt><dd id="evLiveSubnet">Lab Docente</dd></div>
+                <div><dt>Acción sugerida</dt><dd id="evLiveReview">No requiere revisión</dd></div>
+              </dl>
+
+              <div class="subpanel">
+                <span class="subpanel-title">Señales y verosimilitudes evaluadas</span>
+                <div class="signal-list" id="evLiveSignals"></div>
+              </div>
+
+              <div class="subpanel">
+                <span class="subpanel-title">Evidencia de regla que se consignará</span>
+                <p class="mono-block" id="evLiveRuleDetail">—</p>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- ====================================================================
+             MÓDULO 3: BITÁCORA / CONSULTA DE EVENTOS
+             ==================================================================== -->
+        <section class="view" id="view-events" aria-label="Consulta de eventos almacenados">
+          <article class="panel">
+            <div class="panel-head panel-head-wrap">
+              <div>
+                <span class="panel-kicker">Bitácora persistente · Haz clic en "ƒ(x) Proceso" para ver el desarrollo matemático</span>
+                <h2>Registros de eventos almacenados</h2>
+              </div>
+              <div class="toolbar">
+                <label class="input-icon">
+                  <svg class="icon"><use href="#i-search"/></svg>
+                  <input id="eventsSearchInput" type="search" placeholder="Filtrar usuario, IP, equipo o folio…" aria-label="Buscar en eventos">
+                </label>
+                <select id="eventsTypeFilter" aria-label="Filtrar por tipo de evento">
+                  <option value="all">Todos los tipos</option>
+                  <option value="Inicio de sesión">Inicio de sesión</option>
+                  <option value="Autenticación MFA">Autenticación MFA</option>
+                  <option value="Acceso VPN">Acceso VPN</option>
+                  <option value="Consulta a base de datos">Consulta a base de datos</option>
+                  <option value="Transferencia de archivos">Transferencia de archivos</option>
+                  <option value="Elevación de privilegios">Elevación de privilegios</option>
+                  <option value="Intento por fuerza bruta">Intento por fuerza bruta</option>
+                </select>
+                <select id="eventsOutcomeFilter" aria-label="Filtrar por resultado">
+                  <option value="all">Todos los resultados</option>
+                  <option value="Exitoso">Exitoso</option>
+                  <option value="Fallido">Fallido</option>
+                  <option value="Bloqueado">Bloqueado</option>
+                  <option value="MFA requerido">MFA requerido</option>
+                </select>
+                <select id="eventsRiskFilter" aria-label="Filtrar por nivel de riesgo">
+                  <option value="all">Cualquier riesgo</option>
+                  <option value="Alto">Alto</option>
+                  <option value="Moderado">Moderado</option>
+                  <option value="Bajo">Bajo</option>
+                </select>
+                <button class="btn btn-subtle btn-sm btn-pill" type="button" data-action="seed-force" title="Restaurar lote de datos sintéticos">
+                  <svg class="icon"><use href="#i-refresh"/></svg>
+                  <span>Restaurar lote</span>
+                </button>
+                <a class="btn btn-subtle btn-sm btn-pill" href="/api/export/events.csv">
+                  <svg class="icon"><use href="#i-download"/></svg>
+                  <span>CSV</span>
+                </a>
+              </div>
+            </div>
+
+            <div class="table-container">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Folio</th>
+                    <th>Fecha / Hora</th>
+                    <th>Tipo</th>
+                    <th>Usuario</th>
+                    <th>IP de laboratorio</th>
+                    <th>Dispositivo</th>
+                    <th>Resultado</th>
+                    <th class="num">P(S | E)</th>
+                    <th>Regla</th>
+                    <th>Demostración y acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="eventsTableBody"></tbody>
+              </table>
+            </div>
+
+            <div class="table-footer">
+              <span id="eventsTableMeta">Cargando bitácora…</span>
+              <button class="link-btn danger-link" type="button" id="clearEventsBtn">Vaciar tabla de eventos</button>
+            </div>
+          </article>
+
+          <article class="panel detail-drawer" id="eventDetailDrawer" hidden>
+            <div class="panel-head panel-head-wrap">
+              <div>
+                <span class="panel-kicker" id="evDrawerFolio">EVT-0001</span>
+                <h3 id="evDrawerTitle">Detalle técnico del evento</h3>
+              </div>
+              <div class="panel-tools">
+                <button class="btn btn-demo-pill btn-sm" type="button" id="evDrawerDemoBtn">
+                  <svg class="icon"><use href="#i-tree"/></svg>
+                  <span>Ver árbol y proceso paso a paso</span>
+                </button>
+                <button class="btn btn-subtle btn-sm btn-pill" type="button" id="evDrawerToBayesBtn">Llevar a calculadora Bayes</button>
+                <button class="btn btn-subtle btn-icon btn-sm" type="button" id="closeEvDrawerBtn" aria-label="Cerrar detalle"><svg class="icon"><use href="#i-x"/></svg></button>
+              </div>
+            </div>
+            <div class="drawer-body" id="evDrawerBody"></div>
+          </article>
+        </section>
+
+        <!-- ====================================================================
+             MÓDULO 4: MODELOS ESTADÍSTICOS
+             ==================================================================== -->
+        <section class="view" id="view-statistics" aria-label="Modelos estadísticos">
+          <div class="pill-tab-bar" id="statsSubnav" role="tablist" aria-label="Herramientas estadísticas">
+            <button type="button" class="pill-tab is-active" data-stat-tab="bayes">Teorema de Bayes y Árbol</button>
+            <button type="button" class="pill-tab" data-stat-tab="probcount">Álgebra, Conteo y Distribuciones</button>
+            <button type="button" class="pill-tab" data-stat-tab="sequential">Actualización Secuencial</button>
+            <button type="button" class="pill-tab" data-stat-tab="montecarlo">Simulación Monte Carlo</button>
+          </div>
+
+          <!-- 4A. TEOREMA DE BAYES -->
+          <div class="stat-pane is-active" id="stat-bayes">
+            <div class="preset-bar">
+              <span class="preset-label">Casos académicos guiados:</span>
+              <div class="preset-chips" id="bayesCaseChips"></div>
+              <button class="btn btn-subtle btn-sm btn-pill" type="button" id="loadEmpiricalBtn" title="Estimar P(S), P(E|S) y P(E|¬S) a partir de la tabla de eventos">
+                <svg class="icon"><use href="#i-database"/></svg>
+                <span>Usar tasas de la bitácora</span>
+              </button>
+            </div>
+
+            <div class="split-workspace">
+              <form class="panel form-panel" id="bayesForm" novalidate>
+                <div class="panel-head">
+                  <div>
+                    <span class="panel-kicker">Parámetros de entrada</span>
+                    <h2>Calculadora del Teorema de Bayes</h2>
+                  </div>
+                  <span class="soft-badge teal">Reactivo</span>
+                </div>
+
+                <div class="form-stack">
+                  <label class="field">
+                    <span class="field-label">Nombre del caso de prueba</span>
+                    <input id="bayesCaseName" type="text" maxlength="100" required>
+                  </label>
+                  <label class="field">
+                    <span class="field-label">Evidencia observada (E)</span>
+                    <textarea id="bayesEvidence" rows="2" maxlength="500" required></textarea>
+                  </label>
+
+                  <div class="param-slider-block">
+                    <div class="param-header">
+                      <div>
+                        <strong>Probabilidad a priori P(S)</strong>
+                        <small>Tasa base de accesos maliciosos antes de observar evidencia</small>
+                      </div>
+                      <div class="pct-input-wrap">
+                        <input id="bayesPrior" type="number" min="0" max="100" step="0.1" value="5" class="mono-input">
+                        <span>%</span>
+                      </div>
+                    </div>
+                    <input id="bayesPriorRange" type="range" min="0.5" max="99" step="0.5" value="5">
+                  </div>
+
+                  <div class="param-slider-block">
+                    <div class="param-header">
+                      <div>
+                        <strong>Verosimilitud bajo ataque P(E | S)</strong>
+                        <small>Sensibilidad: probabilidad de observar E dado un acceso sospechoso</small>
+                      </div>
+                      <div class="pct-input-wrap">
+                        <input id="bayesSusp" type="number" min="0" max="100" step="0.1" value="80" class="mono-input">
+                        <span>%</span>
+                      </div>
+                    </div>
+                    <input id="bayesSuspRange" type="range" min="0" max="100" step="0.5" value="80">
+                  </div>
+
+                  <div class="param-slider-block">
+                    <div class="param-header">
+                      <div>
+                        <strong>Tasa de falsos positivos P(E | ¬S)</strong>
+                        <small>Probabilidad de observar E en un usuario legítimo</small>
+                      </div>
+                      <div class="pct-input-wrap">
+                        <input id="bayesLegit" type="number" min="0" max="100" step="0.1" value="10" class="mono-input">
+                        <span>%</span>
+                      </div>
+                    </div>
+                    <input id="bayesLegitRange" type="range" min="0" max="100" step="0.5" value="10">
+                  </div>
+                </div>
+
+                <div class="form-footer">
+                  <button class="btn btn-primary btn-pill" type="submit" id="bayesSaveBtn">
+                    <svg class="icon"><use href="#i-check"/></svg>
+                    <span>Guardar caso</span>
+                  </button>
+                  <button class="btn btn-subtle btn-pill" type="button" id="bayesResetBtn">Restablecer</button>
+                  <span class="inline-feedback" id="bayesFormMsg" aria-live="polite"></span>
+                </div>
+              </form>
+
+              <div class="stack-col">
+                <article class="panel">
+                  <div class="panel-head panel-head-wrap">
+                    <div>
+                      <span class="panel-kicker">Sustitución e interpretación</span>
+                      <h3>Desarrollo matemático y árbol de probabilidad</h3>
+                    </div>
+                    <div class="panel-tools">
+                      <button class="btn btn-demo-pill btn-sm" type="button" id="bayesOpenDemoBtn">
+                        <svg class="icon"><use href="#i-tree"/></svg>
+                        <span>Abrir ventana demostrativa</span>
+                      </button>
+                      <span class="status-pill moderado" id="bayesRiskBadge">Moderado</span>
+                    </div>
+                  </div>
+
+                  <div class="bayes-hero-metrics">
+                    <div class="bayes-primary-stat">
+                      <span class="readout-label">Posterior P(S | E)</span>
+                      <strong class="readout-number" id="bayesResultVal">29.63%</strong>
+                    </div>
+                    <div class="bayes-secondary-stats">
+                      <div><small>Evidencia total P(E)</small><strong id="bayesTotalEv">13.50%</strong></div>
+                      <div><small>Factor de Bayes (LR)</small><strong id="bayesLrVal">8.00×</strong></div>
+                      <div><small>Peso evidencia (dB)</small><strong id="bayesDbVal">+9.03 dB</strong></div>
+                      <div><small>Incremento vs. prior</small><strong id="bayesLiftVal">5.93×</strong></div>
+                    </div>
+                  </div>
+
+                  <div class="formula-derivation">
+                    <div class="formula-canonical">
+                      P(S | E) = <span class="frac"><span>P(E | S) · P(S)</span><span>P(E | S)·P(S) + P(E | ¬S)·P(¬S)</span></span>
+                    </div>
+                    <div class="derivation-steps" id="bayesMathSteps"></div>
+                  </div>
+
+                  <!-- Diagrama de árbol interactivo en vivo -->
+                  <div class="prob-tree-box" id="bayesInlineTree"></div>
+
+                  <div class="freq-tree mt-sm" id="bayesFreqTree"></div>
+
+                  <div class="waffle-card" id="bayesWaffleCard">
+                    <div class="waffle-head">
+                      <strong>Proporción visual sobre 100 accesos</strong>
+                      <div class="waffle-legend">
+                        <span><i class="w-dot tp"></i>Alerta real (VP)</span>
+                        <span><i class="w-dot fp"></i>Falsa alarma (FP)</span>
+                        <span><i class="w-dot fn"></i>Ataque sin alerta (FN)</span>
+                        <span><i class="w-dot tn"></i>Legítimo normal (VN)</span>
+                      </div>
+                    </div>
+                    <div class="waffle-grid" id="bayesWaffleGrid" aria-label="Matriz visual de 100 accesos"></div>
+                  </div>
+                </article>
+
+                <article class="panel">
+                  <div class="panel-head">
+                    <div>
+                      <span class="panel-kicker">Falacia de la tasa base</span>
+                      <h3>Curva de sensibilidad P(S | E) frente al prior P(S)</h3>
+                    </div>
+                    <span class="soft-badge blue">LR constante</span>
+                  </div>
+                  <div class="chart-stage chart-stage-sm">
+                    <canvas id="bayesSensitivityChart"></canvas>
+                  </div>
+                </article>
+              </div>
+            </div>
+
+            <article class="panel mt-gap">
+              <div class="panel-head panel-head-wrap">
+                <div>
+                  <span class="panel-kicker">Repositorio de pruebas</span>
+                  <h3>Casos de análisis bayesiano guardados</h3>
+                </div>
+                <div class="toolbar">
+                  <a class="btn btn-subtle btn-sm btn-pill" href="/api/export/analyses.csv"><svg class="icon"><use href="#i-download"/></svg> <span>Exportar CSV</span></a>
+                  <button class="link-btn danger-link" type="button" id="clearAnalysesBtn">Borrar casos</button>
+                </div>
+              </div>
+              <div class="table-container">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Folio</th>
+                      <th>Fecha</th>
+                      <th>Caso de prueba</th>
+                      <th class="num">P(S)</th>
+                      <th class="num">P(E|S)</th>
+                      <th class="num">P(E|¬S)</th>
+                      <th class="num">P(E)</th>
+                      <th class="num">LR</th>
+                      <th class="num">P(S|E)</th>
+                      <th>Riesgo</th>
+                      <th>Demostración</th>
+                    </tr>
+                  </thead>
+                  <tbody id="analysesTableBody"></tbody>
+                </table>
+              </div>
+            </article>
+          </div>
+
+          <!-- 4B. PROBABILIDADES Y CONTEO -->
+          <div class="stat-pane" id="stat-probcount">
+            <div class="grid-2-equal">
+              <article class="panel">
+                <div class="panel-head panel-head-wrap">
+                  <div>
+                    <span class="panel-kicker">Álgebra de eventos</span>
+                    <h2>Probabilidad conjunta, unión y condicional</h2>
+                  </div>
+                  <div class="panel-tools">
+                    <button class="formula-mini-btn" type="button" id="demoCompoundBtn">ƒ(x) Diagrama Venn y pasos</button>
+                    <div class="segmented" id="compoundMode">
+                      <button type="button" class="is-active" data-cmode="independent">Independientes</button>
+                      <button type="button" data-cmode="dependent">Dependientes</button>
+                      <button type="button" data-cmode="exclusive">Excluyentes</button>
+                    </div>
+                  </div>
+                </div>
+                <p class="panel-desc">Modela dos señales de seguridad: p. ej. <strong>A</strong> = origen fuera de subred y <strong>B</strong> = fallo de credenciales.</p>
+                <div class="form-grid-3">
+                  <label class="field">
+                    <span class="field-label">P(A) %</span>
+                    <input id="probA" type="number" min="0" max="100" step="0.5" value="25" class="mono-input">
+                  </label>
+                  <label class="field">
+                    <span class="field-label">P(B) %</span>
+                    <input id="probB" type="number" min="0" max="100" step="0.5" value="20" class="mono-input">
+                  </label>
+                  <label class="field" id="probCondWrap" hidden>
+                    <span class="field-label">P(B | A) %</span>
+                    <input id="probBA" type="number" min="0" max="100" step="0.5" value="60" class="mono-input">
+                  </label>
+                </div>
+                <div class="stat-tiles-grid" id="compoundResults"></div>
+                <div class="mono-block mt-sm" id="compoundFormulaBox"></div>
+              </article>
+
+              <article class="panel">
+                <div class="panel-head panel-head-wrap">
+                  <div>
+                    <span class="panel-kicker">Análisis combinatorio</span>
+                    <h2>Técnicas de conteo y espacios muestrales</h2>
+                  </div>
+                  <button class="formula-mini-btn" type="button" id="demoCombBtn">ƒ(x) Desarrollo factorial</button>
+                </div>
+                <p class="panel-desc">Cuantifica arreglos posibles de reglas, selección de muestras de auditoría y espacio total de configuraciones de acceso.</p>
+                <div class="form-grid-3">
+                  <label class="field">
+                    <span class="field-label">Elementos totales (n)</span>
+                    <input id="combN" type="number" min="0" max="60" step="1" value="8" class="mono-input">
+                  </label>
+                  <label class="field">
+                    <span class="field-label">Tamaño muestra (r)</span>
+                    <input id="combR" type="number" min="0" max="60" step="1" value="3" class="mono-input">
+                  </label>
+                  <label class="field">
+                    <span class="field-label">Etapas (m₁ × m₂ × m₃)</span>
+                    <input id="combStages" type="text" value="7, 4, 3" class="mono-input" title="Tipos × resultados × subredes">
+                  </label>
+                </div>
+                <div class="stat-tiles-grid" id="combinatoricsResults"></div>
+                <p class="field-hint mt-sm" id="combinatoricsNote"></p>
+              </article>
+            </div>
+
+            <article class="panel mt-gap">
+              <div class="panel-head panel-head-wrap">
+                <div>
+                  <span class="panel-kicker">Modelos discretos</span>
+                  <h2>Distribuciones Binomial y de Poisson</h2>
+                </div>
+                <div class="panel-tools">
+                  <button class="formula-mini-btn" type="button" id="demoDistBtn">ƒ(x) Sustitución PMF</button>
+                  <div class="segmented" id="distKindTabs">
+                    <button type="button" class="is-active" data-dist="binomial">Binomial B(n, p)</button>
+                    <button type="button" data-dist="poisson">Poisson (λ)</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="dist-workbench">
+                <div class="dist-controls">
+                  <div id="binomialControls" class="form-stack">
+                    <label class="field">
+                      <span class="field-label">Ensayos (n): <strong id="binomNVal">12</strong></span>
+                      <input id="binomN" type="range" min="1" max="60" step="1" value="12">
+                    </label>
+                    <label class="field">
+                      <span class="field-label">Probabilidad éxito (p): <strong id="binomPVal">25%</strong></span>
+                      <input id="binomP" type="range" min="1" max="99" step="1" value="25">
+                    </label>
+                    <label class="field">
+                      <span class="field-label">Valor evaluado (k): <strong id="binomKVal">4</strong></span>
+                      <input id="binomK" type="range" min="0" max="60" step="1" value="4">
+                    </label>
+                  </div>
+
+                  <div id="poissonControls" class="form-stack" hidden>
+                    <label class="field">
+                      <span class="field-label">Tasa media (λ): <strong id="poisLamVal">4.5</strong> alertas/h</span>
+                      <input id="poissonLambda" type="range" min="0.5" max="30" step="0.5" value="4.5">
+                    </label>
+                    <label class="field">
+                      <span class="field-label">Eventos observados (k): <strong id="poisKVal">6</strong></span>
+                      <input id="poissonK" type="range" min="0" max="40" step="1" value="6">
+                    </label>
+                  </div>
+
+                  <div class="stat-tiles-grid stat-tiles-2" id="distMetricsGrid"></div>
+                </div>
+
+                <div class="dist-chart-col">
+                  <div class="chart-stage">
+                    <canvas id="distChart"></canvas>
+                  </div>
+                  <p class="mono-block mt-sm" id="distFormulaSummary"></p>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <!-- 4C. ACTUALIZACIÓN SECUENCIAL -->
+          <div class="stat-pane" id="stat-sequential">
+            <div class="preset-bar">
+              <span class="preset-label">Cadenas de evidencia:</span>
+              <div class="preset-chips" id="seqPresets">
+                <button type="button" class="chip" data-seq-preset="stuffing">Credential Stuffing (3 señales)</button>
+                <button type="button" class="chip" data-seq-preset="travel">Viaje legítimo con MFA válido (exoneración)</button>
+                <button type="button" class="chip" data-seq-preset="insider">Extracción nocturna privilegiada</button>
+              </div>
+            </div>
+
+            <div class="split-workspace">
+              <article class="panel">
+                <div class="panel-head">
+                  <div>
+                    <span class="panel-kicker">Inferencia iterativa</span>
+                    <h2>Cadena secuencial de evidencias</h2>
+                  </div>
+                  <button class="btn btn-subtle btn-sm btn-pill" type="button" id="addSeqStepBtn">
+                    <svg class="icon"><use href="#i-plus"/></svg>
+                    <span>Añadir evidencia</span>
+                  </button>
+                </div>
+
+                <label class="field mb-sm">
+                  <span class="field-label">Prior inicial P(S) %</span>
+                  <input id="seqPriorInput" type="number" min="0.1" max="99" step="0.5" value="5" class="mono-input">
+                </label>
+
+                <div class="seq-editor-list" id="seqItemsContainer"></div>
+
+                <div class="form-footer">
+                  <button class="btn btn-primary btn-pill" type="button" id="saveSeqChainBtn">
+                    <svg class="icon"><use href="#i-check"/></svg>
+                    <span>Guardar cadena</span>
+                  </button>
+                  <button class="btn btn-demo-pill" type="button" id="demoSeqBtn">
+                    <svg class="icon"><use href="#i-formula"/></svg>
+                    <span>Demostrar eslabón por eslabón</span>
+                  </button>
+                </div>
+              </article>
+
+              <article class="panel">
+                <div class="panel-head">
+                  <div>
+                    <span class="panel-kicker">Trayectoria de creencia</span>
+                    <h3>Evolución del posterior y peso en decibanes</h3>
+                  </div>
+                  <span class="status-pill alto" id="seqFinalBadge">—</span>
+                </div>
+                <div class="chart-stage">
+                  <canvas id="seqTrajectoryChart"></canvas>
+                </div>
+                <div class="seq-breakdown" id="seqStepsSummary"></div>
+              </article>
+            </div>
+          </div>
+
+          <!-- 4D. SIMULACIÓN MONTE CARLO -->
+          <div class="stat-pane" id="stat-montecarlo">
+            <div class="split-workspace">
+              <article class="panel">
+                <div class="panel-head">
+                  <div>
+                    <span class="panel-kicker">Experimentación estocástica</span>
+                    <h2>Parámetros Monte Carlo</h2>
+                  </div>
+                  <span class="soft-badge blue">Ley de grandes números</span>
+                </div>
+                <div class="form-grid-2">
+                  <label class="field">
+                    <span class="field-label">Sesiones simuladas (N)</span>
+                    <input id="simRuns" type="number" min="100" max="100000" step="500" value="10000" class="mono-input">
+                  </label>
+                  <label class="field">
+                    <span class="field-label">Semilla reproducible (opcional)</span>
+                    <input id="simSeed" type="number" placeholder="ej. 42 (vacío = aleatorio)" value="42" class="mono-input">
+                  </label>
+                  <label class="field">
+                    <span class="field-label">Intentos por sesión (n)</span>
+                    <input id="simAttempts" type="number" min="1" max="30" value="8" class="mono-input">
+                  </label>
+                  <label class="field">
+                    <span class="field-label">Umbral de alarma (k fallos)</span>
+                    <input id="simThreshold" type="number" min="0" max="30" value="4" class="mono-input">
+                  </label>
+                  <label class="field">
+                    <span class="field-label">Prevalencia real P(S) %</span>
+                    <input id="simPrevalence" type="number" min="0.1" max="99" step="0.5" value="5" class="mono-input">
+                  </label>
+                  <label class="field">
+                    <span class="field-label">P(fallo | sospechoso) %</span>
+                    <input id="simSuspicious" type="number" min="1" max="99" step="1" value="55" class="mono-input">
+                  </label>
+                  <label class="field field-span-2">
+                    <span class="field-label">P(fallo | usuario legítimo) %</span>
+                    <input id="simLegit" type="number" min="0.5" max="90" step="0.5" value="8" class="mono-input">
+                  </label>
+                </div>
+                <div class="form-footer">
+                  <button class="btn btn-primary btn-pill" type="button" id="runSimBtn">
+                    <svg class="icon"><use href="#i-play"/></svg>
+                    <span>Ejecutar simulación</span>
+                  </button>
+                  <button class="btn btn-demo-pill" type="button" id="demoMcBtn">
+                    <svg class="icon"><use href="#i-formula"/></svg>
+                    <span>Demostrar VPP, TPR y F1</span>
+                  </button>
+                  <span class="inline-feedback" id="simStatusMsg"></span>
+                </div>
+
+                <div class="subpanel mt-sm">
+                  <span class="subpanel-title">Matriz de confusión observada</span>
+                  <div class="confusion-matrix" id="simConfusionBox"></div>
+                </div>
+              </article>
+
+              <div class="stack-col">
+                <article class="panel">
+                  <div class="panel-head">
+                    <div>
+                      <span class="panel-kicker">Contraste analítico vs. empírico</span>
+                      <h3>Métricas de clasificación y umbral óptimo</h3>
+                    </div>
+                    <span class="soft-badge teal" id="simOptTag">k* óptimo</span>
+                  </div>
+                  <div class="stat-tiles-grid" id="simMetricsGrid"></div>
+                </article>
+
+                <article class="panel">
+                  <div class="panel-head panel-head-wrap">
+                    <div>
+                      <span class="panel-kicker">Convergencia del VPP</span>
+                      <h3>Precisión acumulada frente al valor teórico</h3>
+                    </div>
+                    <div class="segmented" id="simChartToggle">
+                      <button type="button" class="is-active" data-simchart="convergence">Convergencia</button>
+                      <button type="button" data-simchart="pmf">PMF Binomial</button>
+                      <button type="button" data-simchart="curve">Curva umbral k</button>
+                    </div>
+                  </div>
+                  <div class="chart-stage">
+                    <canvas id="simMainChart"></canvas>
+                  </div>
+                </article>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ====================================================================
+             MÓDULO 5: ALERTAS Y REGLAS ACTIVADAS
+             ==================================================================== -->
+        <section class="view" id="view-alerts" aria-label="Alertas y reglas activadas">
+          <div class="alerts-summary-banners">
+            <article class="summary-banner summary-banner-slate">
+              <div class="summary-banner-copy">
+                <span class="summary-banner-label">Distribución de severidad en alertas</span>
+                <div class="summary-banner-big">
+                  <strong id="alertTotalCount">0</strong>
+                  <span>eventos en alerta</span>
+                </div>
+                <div class="summary-dots-row">
+                  <span><i class="s-dot high"></i><b id="alertHighCount">0</b> Críticas (≥ <span class="js-high-lbl">50</span>%)</span>
+                  <span><i class="s-dot med"></i><b id="alertMedCount">0</b> Moderadas</span>
+                </div>
+              </div>
+              <button class="btn btn-demo-pill btn-sm" type="button" data-open-formula="rules">
+                <svg class="icon"><use href="#i-formula"/></svg>
+                <span>Cómo operan las reglas</span>
+              </button>
+            </article>
+
+            <article class="summary-banner summary-banner-warm">
+              <div class="summary-banner-copy">
+                <span class="summary-banner-label">Estado de revisión humana</span>
+                <div class="summary-banner-big">
+                  <strong id="alertPendingCount">0</strong>
+                  <span>por revisar</span>
+                </div>
+                <p class="summary-banner-sub" id="alertResolvedMeta">0 contenidas o descartadas</p>
+              </div>
+              <button class="btn btn-subtle btn-sm btn-pill" type="button" id="alertsFilterPendingShortcut">
+                <span>Filtrar pendientes</span>
+                <svg class="icon"><use href="#i-chevron-right"/></svg>
+              </button>
+            </article>
+          </div>
+
+          <div class="pill-tab-bar" id="alertsFilterTabs">
+            <button type="button" class="pill-tab is-active" data-afilter="all">Todas <span class="tab-count" id="tabCountAll">0</span></button>
+            <button type="button" class="pill-tab" data-afilter="Alto">Críticas <span class="tab-count" id="tabCountHigh">0</span></button>
+            <button type="button" class="pill-tab" data-afilter="Moderado">Moderadas <span class="tab-count" id="tabCountMed">0</span></button>
+            <button type="button" class="pill-tab" data-afilter="Pendiente">Pendientes <span class="tab-count" id="tabCountPend">0</span></button>
+          </div>
+
+          <div class="alerts-workspace">
+            <article class="panel">
+              <div class="panel-head">
+                <div>
+                  <span class="panel-kicker">Cola clasificada</span>
+                  <h2>Eventos que superan política o activan reglas</h2>
+                </div>
+                <span class="soft-badge blue">Selecciona una fila</span>
+              </div>
+              <div class="alerts-list" id="alertsMasterList"></div>
+            </article>
+
+            <aside class="panel alert-forensic-panel" id="alertDetailPanel">
+              <div class="panel-head">
+                <div>
+                  <span class="panel-kicker" id="alertForensicFolio">Inspección y proceso</span>
+                  <h3 id="alertForensicTitle">Selecciona una alerta</h3>
+                </div>
+                <span class="status-pill alto" id="alertForensicRisk">—</span>
+              </div>
+              <div id="alertForensicContent" class="forensic-body">
+                <p class="muted-copy">Selecciona un evento en la lista izquierda para inspeccionar su regla y abrir la demostración paso a paso con su árbol de probabilidad.</p>
+              </div>
+            </aside>
+          </div>
+
+          <article class="panel mt-gap">
+            <div class="panel-head">
+              <div>
+                <span class="panel-kicker">Motor híbrido de políticas</span>
+                <h3>Catálogo formal de reglas de detección</h3>
+              </div>
+              <button class="formula-mini-btn" type="button" data-open-formula="rules">ƒ(x) Combinación LR</button>
+            </div>
+            <div class="rules-catalog-grid" id="rulesCatalogGrid"></div>
+          </article>
+        </section>
+
+        <!-- ====================================================================
+             MÓDULO 6: REPORTES
+             ==================================================================== -->
+        <section class="view" id="view-reports" aria-label="Reportes exportables e imprimibles">
+          <div class="panel report-actions-bar no-print">
+            <div>
+              <span class="panel-kicker">Entregables académicos</span>
+              <h2>Generación y exportación de reportes</h2>
+              <p class="panel-desc mb-0">Imprime directamente esta vista en formato A4/PDF o descarga los archivos estructurados con los cálculos bayesianos.</p>
+            </div>
+            <div class="report-buttons">
+              <button class="btn btn-primary btn-pill" type="button" id="printReportBtn">
+                <svg class="icon"><use href="#i-printer"/></svg>
+                <span>Imprimir / PDF</span>
+              </button>
+              <a class="btn btn-subtle btn-pill" href="/api/export/report.html" target="_blank" rel="noopener">
+                <svg class="icon"><use href="#i-external"/></svg>
+                <span>HTML autónomo</span>
+              </a>
+              <a class="btn btn-subtle btn-pill" href="/api/export/events.csv">
+                <svg class="icon"><use href="#i-download"/></svg>
+                <span>CSV Eventos</span>
+              </a>
+              <a class="btn btn-subtle btn-pill" href="/api/export/analyses.csv">
+                <svg class="icon"><use href="#i-download"/></svg>
+                <span>CSV Bayes</span>
+              </a>
+            </div>
+          </div>
+
+          <article class="report-sheet" id="printableReportSheet">
+            <header class="report-doc-header">
+              <div>
+                <span class="report-doc-tag">INFORME TÉCNICO Y ESTADÍSTICO · BAYESGUARD</span>
+                <h2>Resumen Ejecutivo de Accesos, Inferencia Bayesiana y Alertas</h2>
+                <p>Evaluación sobre entorno controlado de laboratorio con datos sintéticos verificables.</p>
+              </div>
+              <div class="report-doc-meta">
+                <div><span>Fecha emisión:</span> <strong id="repTimestamp">—</strong></div>
+                <div><span>Motor BD:</span> <strong id="repBackend">—</strong></div>
+                <div><span>Política umbrales:</span> <strong id="repThresholds">20% / 50%</strong></div>
+              </div>
+            </header>
+
+            <section class="report-section">
+              <h3>1. Indicadores globales e inferencia sobre el registro</h3>
+              <div class="report-kpi-row" id="repKpiRow"></div>
+            </section>
+
+            <section class="report-section">
+              <h3>2. Modelo matemático y caso de referencia</h3>
+              <div class="report-formula-block" id="repFormulaBlock"></div>
+            </section>
+
+            <section class="report-section">
+              <h3>3. Eventos clasificados en alerta y evidencia de regla activada</h3>
+              <table class="report-table">
+                <thead>
+                  <tr>
+                    <th>Folio</th>
+                    <th>Fecha</th>
+                    <th>Usuario / IP / Equipo</th>
+                    <th>Regla activada y condición verificada</th>
+                    <th class="num">P(S|E)</th>
+                    <th>Estado</th>
+                  </tr>
+                </thead>
+                <tbody id="repAlertsBody"></tbody>
+              </table>
+            </section>
+
+            <section class="report-section">
+              <h3>4. Resumen de bitácora de eventos de laboratorio (últimos registros)</h3>
+              <table class="report-table">
+                <thead>
+                  <tr>
+                    <th>Folio</th>
+                    <th>Fecha</th>
+                    <th>Tipo</th>
+                    <th>Usuario</th>
+                    <th>IP Lab</th>
+                    <th>Dispositivo</th>
+                    <th>Resultado</th>
+                    <th class="num">P(S|E)</th>
+                  </tr>
+                </thead>
+                <tbody id="repEventsBody"></tbody>
+              </table>
+            </section>
+
+            <footer class="report-doc-footer">
+              <span>BayesGuard · Sistema académico de estadística aplicada a la ciberseguridad.</span>
+              <span>Los registros corresponden a pruebas sintéticas de laboratorio; toda alerta requiere validación humana.</span>
+            </footer>
+          </article>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ============================ VENTANA DEMOSTRATIVA 1: PROCESO PASO A PASO ============================ -->
+  <div class="modal-backdrop" id="processDemoModal" hidden>
+    <div class="modal-dialog modal-demo" role="dialog" aria-modal="true" aria-labelledby="demoModalTitle">
+      <div class="demo-modal-header">
+        <div class="demo-modal-title-wrap">
+          <span class="demo-pill-tag" id="demoModalBadge">Demostración paso a paso</span>
+          <h3 id="demoModalTitle">Aplicación de fórmulas</h3>
+          <p id="demoModalSubtitle">Desarrollo completo del procedimiento matemático.</p>
+        </div>
+        <button class="demo-close-btn" type="button" id="closeDemoModalBtn" aria-label="Cerrar ventana demostrativa">
+          <svg class="icon"><use href="#i-x"/></svg>
+        </button>
+      </div>
+
+      <div class="demo-stepper-bar">
+        <div class="demo-step-pills" id="demoStepPills" role="tablist"></div>
+        <div class="demo-stepper-tools">
+          <button class="btn btn-subtle btn-sm btn-pill" type="button" id="demoShowAllBtn">Ver desarrollo completo</button>
+        </div>
+      </div>
+
+      <div class="demo-modal-body" id="demoModalBody"></div>
+
+      <div class="demo-modal-footer">
+        <button class="btn btn-subtle btn-pill" type="button" id="demoPrevBtn">
+          <svg class="icon"><use href="#i-arrow-left"/></svg>
+          <span>Paso anterior</span>
+        </button>
+        <span class="demo-progress-text" id="demoProgressText">Paso 1 de 4</span>
+        <button class="btn btn-primary btn-pill" type="button" id="demoNextBtn">
+          <span>Paso siguiente</span>
+          <svg class="icon"><use href="#i-arrow-right"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================ VENTANA DEMOSTRATIVA 2: AULA DE FÓRMULAS EN VIVO ============================ -->
+  <div class="modal-backdrop" id="formulaLabModal" hidden>
+    <div class="modal-dialog modal-demo modal-lab" role="dialog" aria-modal="true" aria-labelledby="formulaLabTitle">
+      <div class="demo-modal-header">
+        <div class="demo-modal-title-wrap">
+          <span class="demo-pill-tag">Aula demostrativa · Datos reales del sistema</span>
+          <h3 id="formulaLabTitle">Fórmulas estadísticas aplicadas en BayesGuard</h3>
+          <p>Explora cada modelo matemático sustituido en vivo con los registros actuales de tu laboratorio.</p>
+        </div>
+        <button class="demo-close-btn" type="button" id="closeFormulaLabBtn" aria-label="Cerrar ventana de fórmulas">
+          <svg class="icon"><use href="#i-x"/></svg>
+        </button>
+      </div>
+
+      <div class="demo-stepper-bar">
+        <div class="pill-tab-bar pill-tab-bar-compact" id="formulaLabTabs">
+          <button type="button" class="pill-tab is-active" data-flab="bayes">Bayes y Árbol</button>
+          <button type="button" class="pill-tab" data-flab="rules">Factor LR y Decibanes</button>
+          <button type="button" class="pill-tab" data-flab="wilson">IC Wilson 95%</button>
+          <button type="button" class="pill-tab" data-flab="descriptive">Descriptiva y OLS</button>
+          <button type="button" class="pill-tab" data-flab="distributions">Distribuciones y Conteo</button>
+        </div>
+      </div>
+
+      <div class="demo-modal-body" id="formulaLabBody"></div>
+
+      <div class="demo-modal-footer">
+        <span class="muted-copy">Todas las expresiones reflejan los parámetros actuales almacenados en la base de datos.</span>
+        <button class="btn btn-primary btn-pill" type="button" id="formulaLabDoneBtn">Cerrar guía</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================ MODAL: POLÍTICA Y BASE DE DATOS ============================ -->
+  <div class="modal-backdrop" id="policyModal" hidden>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="policyModalTitle">
+      <div class="panel-head">
+        <div>
+          <span class="panel-kicker">Configuración operativa</span>
+          <h3 id="policyModalTitle">Umbrales de decisión y persistencia</h3>
+        </div>
+        <button class="btn btn-subtle btn-icon btn-sm" type="button" id="closePolicyBtn" aria-label="Cerrar"><svg class="icon"><use href="#i-x"/></svg></button>
+      </div>
+
+      <div class="form-stack">
+        <div class="param-slider-block">
+          <div class="param-header">
+            <div>
+              <strong>Umbral de riesgo moderado</strong>
+              <small>Activa revisión preventiva y desafíos MFA</small>
+            </div>
+            <strong class="mono-val" id="polMedVal">20%</strong>
+          </div>
+          <input id="polMedRange" type="range" min="5" max="60" step="1" value="20">
+        </div>
+
+        <div class="param-slider-block">
+          <div class="param-header">
+            <div>
+              <strong>Umbral de riesgo alto (alerta crítica)</strong>
+              <small>Clasifica el evento para contención prioritaria</small>
+            </div>
+            <strong class="mono-val" id="polHighVal">50%</strong>
+          </div>
+          <input id="polHighRange" type="range" min="20" max="95" step="1" value="50">
+        </div>
+
+        <div class="subpanel">
+          <div class="flex-between">
+            <div>
+              <strong id="polDbLabel">SQLite local</strong>
+              <p class="field-hint mb-0" id="polDbDetail">Comprobando conexión…</p>
+            </div>
+            <button class="btn btn-subtle btn-sm btn-pill" type="button" id="polCheckDbBtn">Verificar</button>
+          </div>
+        </div>
+
+        <div class="modal-actions-row">
+          <button class="btn btn-subtle btn-sm btn-pill" type="button" data-action="seed-force">Restaurar datos sintéticos</button>
+          <button class="btn btn-primary btn-pill" type="button" id="savePolicyBtn">Aplicar umbrales</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================ COMMAND PALETTE (Ctrl+K) ============================ -->
+  <div class="modal-backdrop cmd-backdrop" id="cmdModal" hidden>
+    <div class="cmd-dialog" role="dialog" aria-modal="true" aria-label="Búsqueda rápida">
+      <div class="cmd-input-row">
+        <svg class="icon"><use href="#i-search"/></svg>
+        <input id="cmdInput" type="search" placeholder="Ir a módulo, abrir fórmula o buscar usuario, IP, folio…" autocomplete="off">
+        <kbd>Esc</kbd>
+      </div>
+      <div class="cmd-results" id="cmdResultsList"></div>
+    </div>
+  </div>
+
+  <div class="toast-region" id="toastStack" aria-live="polite"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
